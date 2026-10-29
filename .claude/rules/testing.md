@@ -19,3 +19,14 @@
    }
    ```
 4. Never use `Thread.sleep()`; always control virtual time via `advanceUntilIdle()` or test dispatchers.
+5. Test names must not contain `()`, `.`, `:` or other characters that Kotlin/Native rejects. Use plain words and `-`.
+
+## Data Layer Tests
+- **Repositories:** test with fake data sources in `commonTest/.../feature/<name>/fake/` (`Fake<Name>LocalDataSource`, `Fake<Name>RemoteDataSource`). The local fake must mirror the DAO's sync semantics (pending rows win, conditional `markSynced`).
+- **Offline-first cases to cover:** pull into local; failure keeps cached data; offline write stays `PENDING`; pending is pushed before pull; pulls never overwrite pending.
+- **ViewModels and use cases:** use a `Fake<Name>Repository`.
+- **Remote data sources:** use Ktor `MockEngine` with `createHttpClient(engine, AppConfig(...))` and assert method, URL and body.
+- **DAOs / Room SQL:** test against a real in-memory database in `desktopTest` (JVM):
+  ```kotlin
+  Room.inMemoryDatabaseBuilder<AppDatabase>().setDriver(BundledSQLiteDriver()).build()
+  ```
