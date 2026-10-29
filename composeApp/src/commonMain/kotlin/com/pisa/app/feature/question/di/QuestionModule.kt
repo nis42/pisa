@@ -1,37 +1,38 @@
 package com.pisa.app.feature.question.di
 
 import com.pisa.app.core.database.AppDatabase
-import com.pisa.app.feature.question.data.bundled.QuestionBundledDataSource
-import com.pisa.app.feature.question.data.bundled.ResourceQuestionBundledDataSource
 import com.pisa.app.feature.question.data.local.QuestionDao
-import com.pisa.app.feature.question.data.local.QuestionLocalDataSource
-import com.pisa.app.feature.question.data.local.RoomQuestionLocalDataSource
-import com.pisa.app.feature.question.data.repository.OfflineFirstQuestionRepository
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
-import com.pisa.app.feature.question.presentation.QuestionListViewModel
-import org.koin.core.module.Module
-import org.koin.core.module.dsl.bind
-import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
-import org.koin.dsl.module
+import org.koin.core.annotation.ComponentScan
+import org.koin.core.annotation.Factory
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 
-/** All bindings of the question feature (data → domain → presentation). */
-val questionModule: Module = module {
+/**
+ * All bindings of the question feature (data → domain → presentation).
+ *
+ * Data and presentation classes are annotated themselves (`@Single`, `@KoinViewModel`) and picked up
+ * by the scan; interfaces they implement are bound automatically. Use cases are declared here so the
+ * domain layer stays free of DI annotations.
+ */
+@Module
+@ComponentScan("com.pisa.app.feature.question")
+class QuestionModule {
     // Data
-    single<QuestionDao> { get<AppDatabase>().questionDao() }
-    singleOf(::RoomQuestionLocalDataSource) { bind<QuestionLocalDataSource>() }
-    singleOf(::ResourceQuestionBundledDataSource) { bind<QuestionBundledDataSource>() }
-    singleOf(::OfflineFirstQuestionRepository) { bind<QuestionRepository>() }
+    @Single
+    fun questionDao(database: AppDatabase): QuestionDao = database.questionDao()
 
     // Domain
-    factoryOf(::GetQuestionsUseCase)
-    factoryOf(::GetPagedQuestionsUseCase)
-    factoryOf(::SyncQuestionsUseCase)
+    @Factory
+    fun getQuestionsUseCase(repository: QuestionRepository): GetQuestionsUseCase = GetQuestionsUseCase(repository)
 
-    // Presentation
-    viewModelOf(::QuestionListViewModel)
+    @Factory
+    fun getPagedQuestionsUseCase(repository: QuestionRepository): GetPagedQuestionsUseCase =
+        GetPagedQuestionsUseCase(repository)
+
+    @Factory
+    fun syncQuestionsUseCase(repository: QuestionRepository): SyncQuestionsUseCase = SyncQuestionsUseCase(repository)
 }

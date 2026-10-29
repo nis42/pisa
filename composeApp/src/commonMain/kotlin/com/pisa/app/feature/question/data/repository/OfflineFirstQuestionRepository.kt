@@ -13,11 +13,13 @@ import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.koin.core.annotation.Single
 
 /**
  * Serves questions from the local database, the single source of truth. [sync] imports the catalog
  * bundled with the app whenever its version differs from the imported one.
  */
+@Single
 class OfflineFirstQuestionRepository(
     private val local: QuestionLocalDataSource,
     private val bundled: QuestionBundledDataSource,

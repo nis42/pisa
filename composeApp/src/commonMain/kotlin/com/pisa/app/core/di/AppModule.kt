@@ -1,17 +1,20 @@
 package com.pisa.app.core.di
 
-import com.pisa.app.core.config.configModule
-import com.pisa.app.core.database.databaseModule
-import com.pisa.app.core.network.networkModule
-import com.pisa.app.feature.question.di.questionModule
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import com.pisa.app.core.config.ConfigModule
+import com.pisa.app.core.database.DatabaseModule
+import com.pisa.app.core.network.NetworkModule
+import com.pisa.app.feature.question.di.QuestionModule
+import org.koin.core.annotation.KoinApplication
+import org.koin.core.annotation.Module
 
 /**
- * Aggregate module wired into Koin from [com.pisa.app.App]. Combine with [platformModule].
+ * Aggregate of all modules, including the per-target [PlatformModule].
  *
  * Each feature contributes exactly one module; register new features here.
  */
-val appModule: Module = module {
-    includes(configModule, networkModule, databaseModule, questionModule)
-}
+@Module(includes = [ConfigModule::class, NetworkModule::class, DatabaseModule::class, PlatformModule::class, QuestionModule::class])
+class AppModule
+
+/** Koin entry point; started from [com.pisa.app.App] via `koinConfiguration<PisaKoinApplication>()`. */
+@KoinApplication(modules = [AppModule::class])
+class PisaKoinApplication

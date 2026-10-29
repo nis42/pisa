@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.koinCompiler)
 }
 
 kotlin {
@@ -84,6 +85,7 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.koin.annotations)
 
             // Lifecycle / Navigation (JetBrains multiplatform artifacts)
             implementation(libs.androidx.lifecycle.viewmodel)

@@ -12,8 +12,8 @@ Production-grade Kotlin Multiplatform (KMP) app targeting Android and iOS.
 - Language: Kotlin 2.x
 - UI: Jetpack Compose (Android) & Compose Multiplatform (iOS)
 - Architecture: Unidirectional Data Flow (MVI) + Clean Architecture
-- DI: Koin | Persistence: Room 3 KMP (offline-first) | Network: Ktor Client
-- Toolchain: Kotlin 2.3.21, KSP 2.3.7, AGP 8.10.1, Gradle 8.14.3. Gradle needs JDK 17/21 (not 25).
+- DI: Koin Annotations (Koin Compiler Plugin) | Persistence: Room 3 KMP (offline-first) | Network: Ktor Client
+- Toolchain: Kotlin 2.4.20, KSP 2.3.7, AGP 8.10.1, Gradle 8.14.3. Gradle needs JDK 17/21 (not 25).
 
 # Domain-Specific Guidelines (READ BEFORE CODING)
 Before implementing or modifying code, you MUST inspect the corresponding guide:

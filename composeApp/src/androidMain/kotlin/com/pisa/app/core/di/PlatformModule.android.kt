@@ -8,17 +8,22 @@ import com.pisa.app.core.database.AppDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.android.ext.koin.androidContext
-import org.koin.core.module.Module
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 import org.koin.dsl.KoinAppDeclaration
-import org.koin.dsl.module
 
-actual fun platformModule(): Module = module {
-    single<HttpClientEngine> { OkHttp.create() }
-    single<RoomDatabase.Builder<AppDatabase>> {
-        val context = androidContext().applicationContext
-        Room.databaseBuilder<AppDatabase>(
-            context = context,
-            name = context.getDatabasePath(AppDatabase.FILE_NAME).absolutePath,
+@Module
+actual class PlatformModule {
+    @Single
+    fun httpClientEngine(): HttpClientEngine = OkHttp.create()
+
+    /** [context] is registered by [androidKoinDeclaration]. */
+    @Single
+    fun databaseBuilder(context: Context): RoomDatabase.Builder<AppDatabase> {
+        val appContext = context.applicationContext
+        return Room.databaseBuilder<AppDatabase>(
+            context = appContext,
+            name = appContext.getDatabasePath(AppDatabase.FILE_NAME).absolutePath,
         ).setDriver(BundledSQLiteDriver())
     }
 }

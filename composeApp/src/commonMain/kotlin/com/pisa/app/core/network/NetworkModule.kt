@@ -9,8 +9,8 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 
 /**
  * Builds the shared [HttpClient]. Requests use paths relative to [AppConfig.apiBaseUrl]
@@ -31,6 +31,9 @@ fun createHttpClient(engine: HttpClientEngine, config: AppConfig): HttpClient =
     }
 
 /** Shared [HttpClient] used by all features. The engine comes from the platform module. */
-val networkModule: Module = module {
-    single { createHttpClient(engine = get(), config = get()) }
+@Module
+class NetworkModule {
+    @Single
+    fun httpClient(engine: HttpClientEngine, config: AppConfig): HttpClient =
+        createHttpClient(engine = engine, config = config)
 }

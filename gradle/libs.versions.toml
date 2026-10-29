@@ -1,7 +1,7 @@
 [versions]
 # --- Build tooling ---
 agp = "8.10.1"
-kotlin = "2.3.21"
+kotlin = "2.4.20"
 ksp = "2.3.7"
 compose-multiplatform = "1.10.3"
 compose-material3 = "1.9.0"
@@ -9,7 +9,7 @@ compose-hot-reload = "1.2.0"
 buildkonfig = "0.17.1"
 
 # --- Android ---
-android-compileSdk = "35"
+android-compileSdk = "36"
 android-minSdk = "24"
 android-targetSdk = "35"
 androidx-activity-compose = "1.9.3"
@@ -28,7 +28,9 @@ paging = "3.5.3"
 kotlinx-browser = "0.3"
 
 # --- DI ---
-koin = "4.0.0"
+koin = "4.2.2"
+# Kotlin compiler plugin generating Koin definitions from annotations; must support the Kotlin version above.
+koin-compiler = "1.2.1"
 
 # --- Lifecycle / Navigation (JetBrains multiplatform fork) ---
 androidx-lifecycle = "2.9.6"
@@ -81,6 +83,7 @@ koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin" }
 
 # AndroidX (multiplatform) lifecycle / navigation / activity
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
@@ -104,3 +107,4 @@ buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig"
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room3", version.ref = "room" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+koinCompiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-compiler" }

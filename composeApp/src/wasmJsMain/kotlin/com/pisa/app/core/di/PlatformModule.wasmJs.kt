@@ -6,16 +6,19 @@ import androidx.sqlite.driver.web.WebWorkerSQLiteDriver
 import com.pisa.app.core.database.AppDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.js.Js
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 import org.w3c.dom.Worker
 
-actual fun platformModule(): Module = module {
-    single<HttpClientEngine> { Js.create() }
-    single<RoomDatabase.Builder<AppDatabase>> {
+@Module
+actual class PlatformModule {
+    @Single
+    fun httpClientEngine(): HttpClientEngine = Js.create()
+
+    @Single
+    fun databaseBuilder(): RoomDatabase.Builder<AppDatabase> =
         Room.databaseBuilder<AppDatabase>(name = AppDatabase.FILE_NAME)
             .setDriver(WebWorkerSQLiteDriver(createSqliteWorker()))
-    }
 }
 
 /** Worker script from the local `sqlite-wasm-worker` npm package (composeApp/web-worker). */

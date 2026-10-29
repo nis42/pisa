@@ -1,13 +1,15 @@
 package com.pisa.app.core.database
 
 import androidx.room3.RoomDatabase
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 
 /**
  * Builds the [AppDatabase] from the platform-specific [RoomDatabase.Builder] (file location and
- * SQLite driver differ per target and are provided by `platformModule()`).
+ * SQLite driver differ per target and are provided by `PlatformModule`).
  */
-val databaseModule: Module = module {
-    single<AppDatabase> { get<RoomDatabase.Builder<AppDatabase>>().build() }
+@Module
+class DatabaseModule {
+    @Single
+    fun appDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase = builder.build()
 }

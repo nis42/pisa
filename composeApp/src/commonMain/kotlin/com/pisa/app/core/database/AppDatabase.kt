@@ -14,7 +14,7 @@ import com.pisa.app.feature.question.data.local.QuestionDto
 /**
  * Single Room database for the app — the local source of truth (offline-first).
  *
- * Like [com.pisa.app.core.di.appModule], this is an aggregation point and the only place in `core/`
+ * Like [com.pisa.app.core.di.AppModule], this is an aggregation point and the only place in `core/`
  * allowed to reference feature types: register each feature's entities and DAO here.
  */
 @Database(

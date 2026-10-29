@@ -2,6 +2,7 @@ package com.pisa.app.feature.question.data.local
 
 import androidx.paging.PagingSource
 import kotlinx.coroutines.flow.Flow
+import org.koin.core.annotation.Single
 
 /** Local (Room) access for questions — the single source of truth the UI observes. */
 interface QuestionLocalDataSource {
@@ -17,6 +18,7 @@ interface QuestionLocalDataSource {
     suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>)
 }
 
+@Single
 class RoomQuestionLocalDataSource(
     private val dao: QuestionDao,
 ) : QuestionLocalDataSource {

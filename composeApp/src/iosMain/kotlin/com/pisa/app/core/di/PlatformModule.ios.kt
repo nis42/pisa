@@ -7,18 +7,21 @@ import com.pisa.app.core.database.AppDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
-actual fun platformModule(): Module = module {
-    single<HttpClientEngine> { Darwin.create() }
-    single<RoomDatabase.Builder<AppDatabase>> {
+@Module
+actual class PlatformModule {
+    @Single
+    fun httpClientEngine(): HttpClientEngine = Darwin.create()
+
+    @Single
+    fun databaseBuilder(): RoomDatabase.Builder<AppDatabase> =
         Room.databaseBuilder<AppDatabase>(name = "${documentDirectory()}/${AppDatabase.FILE_NAME}")
             .setDriver(BundledSQLiteDriver())
-    }
 }
 
 @OptIn(ExperimentalForeignApi::class)
