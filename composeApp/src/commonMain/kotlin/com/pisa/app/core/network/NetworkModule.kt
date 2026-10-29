@@ -14,7 +14,7 @@ import org.koin.dsl.module
 
 /**
  * Builds the shared [HttpClient]. Requests use paths relative to [AppConfig.apiBaseUrl]
- * (e.g. `get("greeting")`), so features never hardcode hosts.
+ * (e.g. `get("questions")`), so features never hardcode hosts.
  */
 fun createHttpClient(engine: HttpClientEngine, config: AppConfig): HttpClient =
     HttpClient(engine) {

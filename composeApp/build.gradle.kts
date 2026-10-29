@@ -93,6 +93,11 @@ kotlin {
 
             // Room (local persistence, offline-first source of truth)
             implementation(libs.room.runtime)
+            implementation(libs.room.paging)
+
+            // Paging (lists loaded page by page from Room)
+            implementation(libs.paging.common)
+            implementation(libs.paging.compose)
         }
 
         commonTest.dependencies {
@@ -100,6 +105,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
             implementation(libs.ktor.client.mock)
+            implementation(libs.paging.testing)
         }
 
         androidMain.dependencies {
@@ -146,6 +152,12 @@ kotlin {
 room3 {
     // Exported schemas are committed and used for migration validation / auto-migrations.
     schemaDirectory(layout.projectDirectory.dir("schemas"))
+}
+
+// ---------- Compose resources ----------
+compose.resources {
+    // Generated accessor `com.pisa.app.resources.Res` instead of the default `pisa.composeapp.generated.resources`.
+    packageOfResClass = "com.pisa.app.resources"
 }
 
 // ---------- Build-time configuration (BuildKonfig) ----------

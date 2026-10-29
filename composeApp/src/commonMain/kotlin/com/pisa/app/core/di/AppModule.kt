@@ -3,7 +3,7 @@ package com.pisa.app.core.di
 import com.pisa.app.core.config.configModule
 import com.pisa.app.core.database.databaseModule
 import com.pisa.app.core.network.networkModule
-import com.pisa.app.feature.greeting.di.greetingModule
+import com.pisa.app.feature.question.di.questionModule
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -13,5 +13,5 @@ import org.koin.dsl.module
  * Each feature contributes exactly one module; register new features here.
  */
 val appModule: Module = module {
-    includes(configModule, networkModule, databaseModule, greetingModule)
+    includes(configModule, networkModule, databaseModule, questionModule)
 }

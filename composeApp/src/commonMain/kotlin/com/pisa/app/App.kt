@@ -3,15 +3,11 @@ package com.pisa.app
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pisa.app.core.di.appModule
 import com.pisa.app.core.di.platformModule
-import com.pisa.app.feature.greeting.presentation.GreetingScreen
-import com.pisa.app.feature.greeting.presentation.GreetingViewModel
+import com.pisa.app.feature.question.presentation.QuestionListRoute
 import org.koin.compose.KoinApplication
-import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.KoinAppDeclaration
 
 /**
@@ -31,14 +27,7 @@ fun App(platformKoinDeclaration: KoinAppDeclaration = {}) {
     }) {
         MaterialTheme {
             Surface(modifier = Modifier) {
-                // UDF: state flows down from the ViewModel, actions flow up as events.
-                val viewModel = koinViewModel<GreetingViewModel>()
-                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-                GreetingScreen(
-                    state = uiState,
-                    onAction = viewModel::onAction,
-                )
+                QuestionListRoute()
             }
         }
     }

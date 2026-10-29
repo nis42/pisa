@@ -1,0 +1,7 @@
+<resources>
+    <!-- Question list -->
+    <string name="question_list_empty">Keine Fragen vorhanden</string>
+    <string name="question_list_points">%1$d P.</string>
+    <string name="question_list_sync_error">Fragen konnten nicht geladen werden: %1$s</string>
+    <string name="question_list_retry">Erneut versuchen</string>
+</resources>

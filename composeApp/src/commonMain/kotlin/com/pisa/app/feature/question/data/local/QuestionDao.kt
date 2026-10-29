@@ -1,0 +1,51 @@
+package com.pisa.app.feature.question.data.local
+
+import androidx.paging.PagingSource
+import androidx.room3.Dao
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Upsert
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
+abstract class QuestionDao {
+
+    @Query("SELECT * FROM question ORDER BY number")
+    abstract fun observeAll(): Flow<List<QuestionDto>>
+
+    /** Pages over all questions by number; Room invalidates it whenever the table changes. */
+    @Query("SELECT * FROM question ORDER BY number")
+    abstract fun pagingSource(): PagingSource<Int, QuestionDto>
+
+    @Query("SELECT * FROM question WHERE number = :number")
+    abstract fun observe(number: Int): Flow<QuestionDto?>
+
+    @Upsert
+    abstract suspend fun upsert(questions: List<QuestionDto>)
+
+    @Query("DELETE FROM question WHERE number = :number")
+    abstract suspend fun delete(number: Int)
+
+    @Query("DELETE FROM question WHERE number NOT IN (:numbers)")
+    abstract suspend fun deleteAllExcept(numbers: List<Int>)
+
+    @Query("SELECT version FROM question_catalog WHERE id = ${QuestionCatalogDto.SINGLETON_ID}")
+    abstract suspend fun getCatalogVersion(): Int?
+
+    @Upsert
+    abstract suspend fun upsertCatalog(catalog: QuestionCatalogDto)
+
+    /**
+     * Makes [questions] the complete question set and records [version], atomically. Questions are
+     * updated in place rather than deleted and re-inserted, so rows referencing them survive.
+     */
+    @Transaction
+    open suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>) {
+        deleteAllExcept(questions.map { it.number })
+        upsert(questions)
+        upsertCatalog(QuestionCatalogDto(version = version))
+    }
+}

@@ -1,0 +1,2775 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "number": 1,
+      "text": "Nennen Sie jeweils eine Pilzart mit deutlich erkennbaren Resten einer Gesamthülle, Teilhülle, Gesamt- und Teilhülle sowie eine Art ohne Hüllreste.",
+      "points": 4
+    },
+    {
+      "number": 2,
+      "text": "Welche Funktion erfüllt eine Teilhülle? Wie lautet der Fachbegriff dafür? Nennen Sie ein Beispiel für einen Pilz mit Teilhülle.",
+      "points": 3
+    },
+    {
+      "number": 3,
+      "text": "Woran erkennt man einen Pilz mit Teilhülle? Wie lautet der Fachbegriff dafür? Bitte nennen Sie ein Beispiel.",
+      "points": 3
+    },
+    {
+      "number": 4,
+      "text": "Woran erkennt man einen Pilz mit Gesamthülle? Wie lautet der Fachbegriff dafür? Bitte nennen Sie ein Beispiel.",
+      "points": 3
+    },
+    {
+      "number": 5,
+      "text": "Welcher Täubling (Russula sp.) hat keine spröden, splitternden Lamellen?",
+      "points": 1
+    },
+    {
+      "number": 6,
+      "text": "Was ist das wesentliche Merkmal aller essbaren Reizker-Arten?",
+      "points": 1
+    },
+    {
+      "number": 7,
+      "text": "Erklären Sie den Begriff \"Anastomosen\".",
+      "points": 1
+    },
+    {
+      "number": 8,
+      "text": "Erklären Sie den Begriff \"Cortina\".",
+      "points": 1
+    },
+    {
+      "number": 9,
+      "text": "Was ist unter der „Teilhülle\" zu verstehen und wie heißt der wissenschaftliche Begriff dafür?",
+      "points": 2
+    },
+    {
+      "number": 10,
+      "text": "Was ist unter der \"Gesamthülle\" zu verstehen und wie heißt der wissenschaftliche Begriff dafür?",
+      "points": 2
+    },
+    {
+      "number": 11,
+      "text": "Was ist ein Myzel und wie entsteht es?",
+      "points": 2
+    },
+    {
+      "number": 12,
+      "text": "Was ist ein Sklerotium? Nennen Sie zwei Pilzarten, die ein solches bilden.",
+      "points": 3
+    },
+    {
+      "number": 13,
+      "text": "Was versteht man unter der Bezeichnung \"hygrophan\"? Nennen Sie zwei Pilzarten mit diesem Merkmal.",
+      "points": 3
+    },
+    {
+      "number": 14,
+      "text": "Was ist Mykorrhiza? Nennen Sie zwei Mykorrhiza bildende Pilzarten.",
+      "points": 3
+    },
+    {
+      "number": 15,
+      "text": "Was ist ein \"Kollar\"? Nennen Sie zwei Gattungen in denen es Pilze mit Kollar gibt.",
+      "points": 3
+    },
+    {
+      "number": 16,
+      "text": "Was versteht man unter Amyloidität?",
+      "points": 1
+    },
+    {
+      "number": 17,
+      "text": "Was versteht man unter Dextrinoidität?",
+      "points": 1
+    },
+    {
+      "number": 18,
+      "text": "Was sind Rhizomorphen und bei welcher Pilzart kommen sie beispielsweise vor?",
+      "points": 2
+    },
+    {
+      "number": 19,
+      "text": "Was ist eine Hyphe?",
+      "points": 1
+    },
+    {
+      "number": 20,
+      "text": "Nennen Sie zwei Pilzarten, die eine Teilhülle ausbilden.",
+      "points": 2
+    },
+    {
+      "number": 21,
+      "text": "Nennen Sie zwei Pilzarten, die eine Gesamthülle ausbilden.",
+      "points": 2
+    },
+    {
+      "number": 22,
+      "text": "Was ist der Hauptbestandteil der Zellwände von Pilzen?",
+      "points": 1
+    },
+    {
+      "number": 23,
+      "text": "Was sind Konidien?",
+      "points": 1
+    },
+    {
+      "number": 24,
+      "text": "Nennen Sie je eine Pilzart zu folgenden Gerüchen, die bei Pilzen auftreten können: Anis, Honig, Knoblauch, Kartoffel, Marzipan.",
+      "points": 5
+    },
+    {
+      "number": 25,
+      "text": "Beschreiben Sie die Lamellenfarbe von Champignons (Agaricus)und Knollenblätterpilzen (Amanita) von ganz jung bis alt.",
+      "points": 4
+    },
+    {
+      "number": 26,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Dickschaligen Kartoffelbovists (Scleroderma citrinum).",
+      "points": 5
+    },
+    {
+      "number": 27,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Spitzschuppigen Schirmlings (Lepiota aspera).",
+      "points": 3
+    },
+    {
+      "number": 28,
+      "text": "Durch welche Gerüche unterscheiden Sie Gelben Knollenblätterpilz (Amanita citrina), Grünen Knollenblätterpilz (Amanita phalloides) und Pantherpilz (Amanita pantherina)?",
+      "points": 3
+    },
+    {
+      "number": 29,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Gallenröhrlings (Tylopilus felleus).",
+      "points": 3
+    },
+    {
+      "number": 30,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale der Stinkmorchel (Phallus impudicus).",
+      "points": 3
+    },
+    {
+      "number": 31,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Falschen Pfifferlings (Hygrophoropsis aurantiaca agg.).",
+      "points": 3
+    },
+    {
+      "number": 32,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Keulenfußtrichterlings (Ampulloclitocybe clavipes).",
+      "points": 3
+    },
+    {
+      "number": 33,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Schwefelritterlings (Tricholoma sulphureum).",
+      "points": 3
+    },
+    {
+      "number": 34,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Gemeinen Rettichhelmlings (Mycena pura agg.).",
+      "points": 3
+    },
+    {
+      "number": 35,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Riesenrötlings (Entoloma sinuatum).",
+      "points": 3
+    },
+    {
+      "number": 36,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Gelben Knollenblätterpilzes (Amanita citrina).",
+      "points": 3
+    },
+    {
+      "number": 37,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Karbolegerlings (Agaricus xanthodermus).",
+      "points": 3
+    },
+    {
+      "number": 38,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Faltentintlings (Coprinopsis atramentaria).",
+      "points": 3
+    },
+    {
+      "number": 39,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Ziegelroten Schwefelkopfes (Hypholoma lateritium).",
+      "points": 3
+    },
+    {
+      "number": 40,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Sparrigen Schüpplings (Pholiota squarrosa).",
+      "points": 3
+    },
+    {
+      "number": 41,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Speitäublings (Russula emetica agg.).",
+      "points": 3
+    },
+    {
+      "number": 42,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Breitblattrüblings (Clitocybula platyphylla).",
+      "points": 3
+    },
+    {
+      "number": 43,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Riesenbovists (Langermannia gigantea).",
+      "points": 3
+    },
+    {
+      "number": 44,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Pfefferröhrlings (Chalciporus piperatus agg.).",
+      "points": 3
+    },
+    {
+      "number": 45,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Schönfußröhrlings (Caloboletus calopus agg.).",
+      "points": 3
+    },
+    {
+      "number": 46,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Satansröhrlings (Rubroboletus satanas).",
+      "points": 3
+    },
+    {
+      "number": 47,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Wurzelnden Bitterröhrlings (Caloboletus radicans).",
+      "points": 3
+    },
+    {
+      "number": 48,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Samtfußkremplings (Tapinella atrotomentosa).",
+      "points": 3
+    },
+    {
+      "number": 49,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Kuhmauls (Gomphidius glutinosus).",
+      "points": 3
+    },
+    {
+      "number": 50,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Violetten Lacktrichterlings (Laccaria amethystea).",
+      "points": 3
+    },
+    {
+      "number": 51,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale der Nebelkappe (Clitocybe nebularis).",
+      "points": 3
+    },
+    {
+      "number": 52,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Dunklen Hallimasches (Armillaria ostoyae).",
+      "points": 3
+    },
+    {
+      "number": 53,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Rötlichen Holzritterlings (Tricholomopsis rutilans agg.).",
+      "points": 3
+    },
+    {
+      "number": 54,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Maipilzes (Calocybe gambosa).",
+      "points": 3
+    },
+    {
+      "number": 55,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Violetten Rötelritterlings (Lepista nuda).",
+      "points": 3
+    },
+    {
+      "number": 56,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Büschelraslings (Lyophyllum decastes).",
+      "points": 3
+    },
+    {
+      "number": 57,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Gelbstieligen Muschelseitlings (Panellus serotinus).",
+      "points": 3
+    },
+    {
+      "number": 58,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Nelkenschwindlings (Marasmius oreades).",
+      "points": 3
+    },
+    {
+      "number": 59,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Wurzelschleimrüblings (Xerula radicata).",
+      "points": 3
+    },
+    {
+      "number": 60,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Rosablättrigen Helmlings (Mycena galericulata).",
+      "points": 3
+    },
+    {
+      "number": 61,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Mehlräslings (Clitopilus prunulus agg.).",
+      "points": 3
+    },
+    {
+      "number": 62,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Rehbraunen Dachpilzes (Pluteus cervinus agg.).",
+      "points": 3
+    },
+    {
+      "number": 63,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Fuchsigen Scheidenstreiflings (Amanita fulva).",
+      "points": 3
+    },
+    {
+      "number": 64,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Narzissengelben Wulstlings (Amanita gemmata).",
+      "points": 3
+    },
+    {
+      "number": 65,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Stinkschirmlings (Lepiota cristata).",
+      "points": 3
+    },
+    {
+      "number": 66,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Wiesenegerlings (Agaricus campestris agg.).",
+      "points": 3
+    },
+    {
+      "number": 67,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Schopftintlings (Coprinus comatus agg.).",
+      "points": 3
+    },
+    {
+      "number": 68,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Frühlingsackerlings (Agrocybe praecox agg.).",
+      "points": 3
+    },
+    {
+      "number": 69,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Riesenträuschlings (Stropharia rugosoannulata).",
+      "points": 3
+    },
+    {
+      "number": 70,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Grünspanträuschlings (Stropharia aeruginosa).",
+      "points": 3
+    },
+    {
+      "number": 71,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Grünblättrigen Schwefelkopfs (Hypholoma fasciculare).",
+      "points": 3
+    },
+    {
+      "number": 72,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Graublättrigen Schwefelkopfs (Hypholoma capnoides).",
+      "points": 3
+    },
+    {
+      "number": 73,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Stockschwämmchens (Kuehneromyces mutabilis).",
+      "points": 3
+    },
+    {
+      "number": 74,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Fichtenreizkers (Lactarius deterrimus).",
+      "points": 3
+    },
+    {
+      "number": 75,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Wolligen Milchlings (Lactarius vellereus).",
+      "points": 3
+    },
+    {
+      "number": 76,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Dickblättrigen Schwärztäublings (Russula nigricans).",
+      "points": 3
+    },
+    {
+      "number": 77,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Frauentäublings (Russula cyanoxantha).",
+      "points": 3
+    },
+    {
+      "number": 78,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Zitronenblättrigen Täublings (Russula sardonia).",
+      "points": 3
+    },
+    {
+      "number": 79,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Austernseitlings (Pleurotus ostreatus).",
+      "points": 3
+    },
+    {
+      "number": 80,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Samtfußrüblings (Flammulina velutipes agg.).",
+      "points": 3
+    },
+    {
+      "number": 81,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Schuppigen Porlings (Polyporus squamosus).",
+      "points": 3
+    },
+    {
+      "number": 82,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Birkenporlings (Fomitopsis betulina).",
+      "points": 3
+    },
+    {
+      "number": 83,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Schwefelporlings (Laetiporus sulphureus).",
+      "points": 5
+    },
+    {
+      "number": 84,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale der Schmetterlingstramete (Trametes versicolor).",
+      "points": 5
+    },
+    {
+      "number": 85,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Zunderschwamms (Fomes fomentarius).",
+      "points": 5
+    },
+    {
+      "number": 86,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Rotrandigen Baumschwamms (Fomitopsis pinicola).",
+      "points": 5
+    },
+    {
+      "number": 87,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Habichtspilzes (Sarcodon imbricatum).",
+      "points": 5
+    },
+    {
+      "number": 88,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Semmelstoppelpilzes (Hydnum repandum).",
+      "points": 5
+    },
+    {
+      "number": 89,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Ästigen Stachelbarts (Hericium coralloides).",
+      "points": 5
+    },
+    {
+      "number": 90,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Leberreischlings (Fistulina hepatica).",
+      "points": 5
+    },
+    {
+      "number": 91,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale des Judasohrs (Auricularia auricula-judae).",
+      "points": 3
+    },
+    {
+      "number": 92,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale der Speisemorchel (Morchella esculenta agg.).",
+      "points": 3
+    },
+    {
+      "number": 93,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale der Herbstlorchel (Helvella crispa).",
+      "points": 3
+    },
+    {
+      "number": 94,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Schnecklingen (Hygrophorus).",
+      "points": 3
+    },
+    {
+      "number": 95,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Rötlingen (Entoloma).",
+      "points": 3
+    },
+    {
+      "number": 96,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Dachpilzen (Pluteus).",
+      "points": 3
+    },
+    {
+      "number": 97,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Schüpplingen (Pholiota).",
+      "points": 3
+    },
+    {
+      "number": 98,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Röttelritterlingen (Lepista).",
+      "points": 3
+    },
+    {
+      "number": 99,
+      "text": "Nennen Sie drei gattungsspezifische Merkmale von Schirmlingen (Lepiota).",
+      "points": 3
+    },
+    {
+      "number": 100,
+      "text": "Nennen Sie drei Arten mit gasteroidem Fruchtkörper.",
+      "points": 3
+    },
+    {
+      "number": 101,
+      "text": "Nennen Sie zwei Arten mit resupinatem Fruchtkörper.",
+      "points": 2
+    },
+    {
+      "number": 102,
+      "text": "Nennen Sie drei Arten mit becherförmigen Fruchtkörper.",
+      "points": 3
+    },
+    {
+      "number": 103,
+      "text": "Nennen Sie drei Arten mit clavarioidem Fruchtkörper.",
+      "points": 3
+    },
+    {
+      "number": 104,
+      "text": "Nennen Sie drei Arten mit pileatem Fruchtkörper.",
+      "points": 3
+    },
+    {
+      "number": 105,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale des Tigerritterlings (Tricholoma pardinum agg.).",
+      "points": 5
+    },
+    {
+      "number": 106,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Steinpilz (Boletus edulis) und Gallenröhrling (Tylopilus felleus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 107,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Orangefuchsigen Raukopf (Cortinarius orellanus) und Pfifferling (Cantharellus cibarius agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 108,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Knollenblätterpilze (Amanita) von Egerlingen (Agaricus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 109,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Falsche Pfifferlinge (Hygrophoropsis aurantiaca) von Echten Pfifferlingen (Cantharellus cibarius agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 110,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie den Pantherpilz (Amanita pantherina) und Perlpilz (Amanita rubescens) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 111,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Porphyr-Wulstling (Amanita porphyria) und Grauen Wulstling (Amanita excelsa) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 112,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Parasol (Macrolepiota procera agg.) und Safranschirmling (Chlorophyllum olivieri) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 113,
+      "text": "Auf welchen Substraten wächst der Gifthäubling (Galerina marginata agg.) und wie ist er vom Stockschwämmchen (Kuehneromyces mutabilis) zu unterscheiden?",
+      "points": 5
+    },
+    {
+      "number": 114,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Kartoffelbovist (Scleroderma citrinum) und Flaschenstäubling (Lycoperdon perlatum) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 115,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Stinkmorchel (Phallus impudicus) und Hundsrute (Mutinus caninus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 116,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Strubbelkopfröhrling (Strobilomyces strobilaceus) und Düsteren Röhrling (Porphyrellus porphyrosporus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 117,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Butterpilz (Suillus luteus) und Goldröhrling (Suillus grevillei) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 118,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Kuhröhrling (Suillus bovinus) und Sandröhrling (Suillus variegatus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 119,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Ziegenlippe (Xerocomus subtomentosus) und Rotfußröhrling (Xerocomellus chrysenteron agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 120,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Satanspilz (Rubroboletus satanas) und Schönfußröhrling (Caloboletus calopus agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 121,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Kahlen Krempling (Paxillus involutus agg.) und Samtfußkrempling (Tapinella atrotomentosa) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 122,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Nebelkappe (Clitocybe nebularis) und Keulenfußtrichterling (Ampulloclitocybe clavipes) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 123,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie den Dunklen Hallimasch (Armillaria ostoyae) und Sparrigen Schüppling (Pholiota squarrosa) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 124,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Maipilz (Calocybe gambosa) und Ziegelroten Risspilz (Inosperma erubescens) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 125,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Violetten Rötelritterling (Lepista nuda) und Lila Dickfuß (Cortinarius traganus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 126,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Laubfreundtrichterling (Clitocybe phyllophila) und Mehlräsling (Clitopilus prunulus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 127,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Frühlingsgiftrötling (Entoloma vernum) und Schildrötling (Entoloma clypeatum agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 128,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Anisegerling (Agaricus arvensis agg.) und Karbolegerling (Agaricus xanthodermus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 129,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Schopftintling (Coprinus comatus agg.) und Faltentintling (Coprinopsis atramentaria) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 130,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Grünblättrigen Schwefelkopf (Hypholoma fasciculare) und Graublättrigen Schwefelkopf (Hypholoma capnoides) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 131,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Ockertäubling (Russula ochroleuca) und Gallentäubling (Russula fellea) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 132,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Speisetäubling (Russula vesca) und Speitäubling (Russula emetica agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 133,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Birkenblättling (Lenzites betulina) und Eichenwirrling (Daedalea quercina) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 134,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Judasohr (Auricularia auricula-judae) und Gezonten Ohrlappenpilz (Auricularia mesenterica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 135,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Speisemorchel (Morchella esculenta agg.) und Frühjahrslorchel (Gyromitra esculenta agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 136,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Sommertrüffel (Tuber aestivum) und Hirschtrüffel (Elaphomyces granulatus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 137,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Nelkenschwindling (Marasmius oreades) und Waldfreundrübling (Gymnopus dryophilus agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 138,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie den Gemeinen Rettichhelmling (Mycena pura agg.) und Violetten Lacktrichterling (Laccaria amethystina) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 139,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Fichtenreizker (Lactarius deterrimus) und Birkenreizker (Lactarius torminosus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 140,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Safranschirmpilz (Chlorophyllum olivieri) und Gartenschirmpilz (Chlorophyllum brunneum) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 141,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Muschelseitling (Panellus serotinus) und Austernseitling (Pleurotus ostreatus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 142,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Waldegerling (Agaricus silvaticus agg.) und Riesenegerling (Agaricus augustus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 143,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Stadtegerling (Agaricus bitorquis) und Salzwiesenegerling (Agaricus bernardii) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 144,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Dünnschaligen Kartoffelbovist (Scleroderma verrucosum) und Eierbovist (Bovista nigrescens) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 145,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Zunderschwamm (Fomes fomentarius) und Rotrandigen Baumschwamm (Fomitopsis pinicola) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 146,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Flaschenstäubling (Lycoperdon perlatum) und Birnenstäubling (Apioperdon pyriforme) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 147,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie eine Koralle (Ramaria sp.) und Klebrigen Hörnling (Calocera viscosa) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 148,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Hohlfußröhrling (Boletinus cavipes) und Goldröhrling (Suillus grevillei) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 149,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Satanspilz (Rubroboletus satanas) und Flockenstieligen Hexenröhrling (Neoboletus erythropus agg.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 150,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Satanspilz (Rubroboletus satanas) und Wurzelnden Bitterröhrling (Caloboletus radicans) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 151,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Flockenstieligen Hexenröhrling (Neoboletus erythropus agg.) und Netzstieligen Hexenröhrling (Suillellus luridus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 152,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Gemeinen Birkenpilz (Leccinum scabrum agg.) und Gallenröhrling (Tylopilus felleus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 153,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie Weißen Rasling (Leucocybe connata) und Büschelrasling (Lyophyllum decastes) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 154,
+      "text": "Nennen Sie zwei Merkmale, an denen Sie den Maipilz (Calocybe gambosa) und den Schlehenrötling (Entoloma sepium) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 155,
+      "text": "Wozu dient die Fruchtschicht der Pilze? Beschreiben Sie drei verschiedene Typen der Fruchtschicht mit jeweils einer Pilzart als Beispiel.",
+      "points": 7
+    },
+    {
+      "number": 156,
+      "text": "Nennen Sie drei Pilzarten mit eindeutig ungestielten Fruchtkörpern.",
+      "points": 3
+    },
+    {
+      "number": 157,
+      "text": "Nennen Sie drei Pilzarten mit seitlich/dezentral gestielten Fruchtkörpern.",
+      "points": 3
+    },
+    {
+      "number": 158,
+      "text": "Nennen Sie drei Pilzarten mit schleimiger Huthaut.",
+      "points": 3
+    },
+    {
+      "number": 159,
+      "text": "Nennen Sie drei Pilzarten mit schuppiger Huthaut.",
+      "points": 3
+    },
+    {
+      "number": 160,
+      "text": "Nennen Sie drei Pilzarten mit flockigem Stiel.",
+      "points": 3
+    },
+    {
+      "number": 161,
+      "text": "Nennen Sie drei Pilzarten mit genattertem Stiel.",
+      "points": 3
+    },
+    {
+      "number": 162,
+      "text": "Nennen Sie drei Pilzarten mit Velumresten auf der Huthaut.",
+      "points": 3
+    },
+    {
+      "number": 163,
+      "text": "Nennen Sie drei Pilzarten mit Velumresten am Stiel.",
+      "points": 3
+    },
+    {
+      "number": 164,
+      "text": "Nennen Sie fünf verschiedene Fruchtkörperformen.",
+      "points": 5
+    },
+    {
+      "number": 165,
+      "text": "Nennen Sie drei verschiedene Fruchtkörperformen mit je einer Pilzart als Beispiel.",
+      "points": 6
+    },
+    {
+      "number": 166,
+      "text": "Nennen Sie drei Varianten des Lamellenansatzes am Stiel von Blätterpilzen mit je einer Pilzart als Beispiel dazu.",
+      "points": 6
+    },
+    {
+      "number": 167,
+      "text": "Wie lautet der Fachbegriff für Fruchtschicht?",
+      "points": 1
+    },
+    {
+      "number": 168,
+      "text": "Nennen Sie fünf wichtige Bestimmungskriterien für die Artbestimmung von Pilzen.",
+      "points": 5
+    },
+    {
+      "number": 169,
+      "text": "Nennen Sie zwei wichtige bestimmungsrelevante Merkmale der Gattung Schleierlinge (Cortinarius) und eine Beispielart.",
+      "points": 3
+    },
+    {
+      "number": 170,
+      "text": "Nennen Sie drei wichtige Merkmale für die Bestimmung der Gattung Knollenblätterpilzverwandte (Amanita).",
+      "points": 3
+    },
+    {
+      "number": 171,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Champignon (Agaricus).",
+      "points": 3
+    },
+    {
+      "number": 172,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Saftlinge (Hygrocybe s.l.).",
+      "points": 3
+    },
+    {
+      "number": 173,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Trichterlinge (Clitocybe s.l.).",
+      "points": 3
+    },
+    {
+      "number": 174,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Ritterlinge (Tricholoma).",
+      "points": 3
+    },
+    {
+      "number": 175,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Helmlinge (Mycena).",
+      "points": 3
+    },
+    {
+      "number": 176,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Rötlinge (Entoloma).",
+      "points": 3
+    },
+    {
+      "number": 177,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Schüpplinge (Pholiota).",
+      "points": 3
+    },
+    {
+      "number": 178,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Risspilze (Inocybe).",
+      "points": 3
+    },
+    {
+      "number": 179,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Milchlinge (Lactarius).",
+      "points": 3
+    },
+    {
+      "number": 180,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Täublinge (Russula).",
+      "points": 3
+    },
+    {
+      "number": 181,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Pfifferlinge und deren Verwandte (Cantharellus, Craterellus).",
+      "points": 3
+    },
+    {
+      "number": 182,
+      "text": "Nennen Sie fünf wichtige bestimmungsrelevante Merkmale für die Gattung der Dickröhrlinge (Boletus s.l.).",
+      "points": 5
+    },
+    {
+      "number": 183,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Raufußröhrlinge (Leccinum).",
+      "points": 3
+    },
+    {
+      "number": 184,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Echte Trüffel (Tuber).",
+      "points": 3
+    },
+    {
+      "number": 185,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Morcheln (Morchella).",
+      "points": 3
+    },
+    {
+      "number": 186,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Stäublinge (Lycoperdon s.l.).",
+      "points": 3
+    },
+    {
+      "number": 187,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung der Trameten (Trametes).",
+      "points": 3
+    },
+    {
+      "number": 188,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Korallen (Ramaria, Clavulina).",
+      "points": 3
+    },
+    {
+      "number": 189,
+      "text": "Nennen Sie drei wichtige bestimmungsrelevante Merkmale für die Gattung Bodenporlinge (Albatrellus).",
+      "points": 3
+    },
+    {
+      "number": 190,
+      "text": "Nennen Sie drei Merkmale, in denen sich die Hüte des Grünen Speisetäublings (Russula heterophylla) und des Grünen Knollenblätterpilzes (Amanita phalloides) voneinander unterscheiden.",
+      "points": 3
+    },
+    {
+      "number": 191,
+      "text": "Nennen Sie je einen Speise- und einen Giftpilz, die einen Mehlgeruch aufweisen.",
+      "points": 2
+    },
+    {
+      "number": 192,
+      "text": "Nennen Sie je einen Speise- und einen Giftpilz, die einen Anisgeruch aufweisen.",
+      "points": 2
+    },
+    {
+      "number": 193,
+      "text": "In welchem wesentlichen Merkmal unterscheiden sich giftige Rötlinge (Entoloma) vom Mai-Ritterling (Calocybe gambosa)?",
+      "points": 1
+    },
+    {
+      "number": 194,
+      "text": "Worin unterscheiden sich weiße Formen des Grünen Knollenblätterpilzes (Amanita phalloides) von weißen Formen des Gelben Knollenblätterpilzes (Amanita citrina)?",
+      "points": 3
+    },
+    {
+      "number": 195,
+      "text": "Nennen Sie jeweils ein wesentliches Merkmal in dem sich Pantherpilz (Amanita pantherina), Grauer Wulstling (Amanita excelsa) und Perlpilz (Amanita rubescens) unterscheiden.",
+      "points": 3
+    },
+    {
+      "number": 196,
+      "text": "Erläutern Sie die Unterschiede zwischen Stockschwämmchen (Kuehneromyces mutabilis) und Gifthäubling (Galerina marginata agg.). Welches makroskopische Merkmal ist das einzige, wirklich verlässliche zur Unterscheidung der beiden Arten?",
+      "points": 3
+    },
+    {
+      "number": 197,
+      "text": "Nennen Sie zwei wichtige Gattungsmerkmale der Risspilze (Inocybe).",
+      "points": 2
+    },
+    {
+      "number": 198,
+      "text": "Nennen Sie fünf verschiedene Formen der Fruchtschicht-Ausbildung mit je einer Pilzart als Beispiel dazu.",
+      "points": 10
+    },
+    {
+      "number": 199,
+      "text": "Nennen Sie zwei Pilzarten mit herablaufenden Lamellen.",
+      "points": 2
+    },
+    {
+      "number": 200,
+      "text": "Welches Merkmal trennt Täublinge und Milchlinge von allen anderen Blätterpilzen? Wie werden diese deshalb auch genannt?",
+      "points": 2
+    },
+    {
+      "number": 201,
+      "text": "Nennen Sie je zwei Beispiele für Schlauchpilze und Ständerpilze.",
+      "points": 4
+    },
+    {
+      "number": 202,
+      "text": "Was verstehen Sie unter resupinat? Nennen Sie ein Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 203,
+      "text": "Was ist eine Peridie und bei welchen Pilzen findet man sie?",
+      "points": 2
+    },
+    {
+      "number": 204,
+      "text": "An manchen Fruchtkörpern, z. B. bei Porlingen, finden Sie tropfenförmige Sekretausscheidungen. Wie bezeichnet man den Vorgang, bei dem diese entstehen? Nennen Sie eine Pilzart, wo dies beispielsweise auftritt.",
+      "points": 3
+    },
+    {
+      "number": 205,
+      "text": "Nennen Sie drei verschiedene Möglichkeiten, wie Hutoberflächen von Pilzen beschaffen sein können und dazu jeweils ein Pilzbeispiel.",
+      "points": 6
+    },
+    {
+      "number": 206,
+      "text": "Skizzieren Sie fünf Hutformen und benennen Sie diese.",
+      "points": 10
+    },
+    {
+      "number": 207,
+      "text": "Nennen Sie drei Pilzarten, bei denen sich Hut und Stiel leicht trennen lassen.",
+      "points": 3
+    },
+    {
+      "number": 208,
+      "text": "Was sind Peridiolen und bei welchen Pilzarten findet man sie (bitte zwei Beispiele nennen)?",
+      "points": 3
+    },
+    {
+      "number": 209,
+      "text": "Nennen Sie drei Pilzarten, die aus sogenannten Hexeneiern schlüpfen. In welche Ordnung gehören sie?",
+      "points": 4
+    },
+    {
+      "number": 210,
+      "text": "Nennen Sie fünf Pilzarten, bei denen sich die Fruchtschicht leicht wegschieben bzw. ablösen lässt.",
+      "points": 5
+    },
+    {
+      "number": 211,
+      "text": "Was sind epigäische Pilzarten?",
+      "points": 1
+    },
+    {
+      "number": 212,
+      "text": "Wie sieht ein boletoider Pilz aus?",
+      "points": 2
+    },
+    {
+      "number": 213,
+      "text": "Wie sieht ein pleurotoider Pilz aus?",
+      "points": 2
+    },
+    {
+      "number": 214,
+      "text": "Was versteht man unter Trama?",
+      "points": 1
+    },
+    {
+      "number": 215,
+      "text": "Wie sieht ein clavarioider Pilz aus?",
+      "points": 2
+    },
+    {
+      "number": 216,
+      "text": "Was ist eine Basidie?",
+      "points": 1
+    },
+    {
+      "number": 217,
+      "text": "Was ist ein Hymenium?",
+      "points": 1
+    },
+    {
+      "number": 218,
+      "text": "Was versteht man unter Anamorphe?",
+      "points": 1
+    },
+    {
+      "number": 219,
+      "text": "Was versteht man unter Teleomorphe?",
+      "points": 1
+    },
+    {
+      "number": 220,
+      "text": "Wie sieht ein agaricoider Pilz aus?",
+      "points": 2
+    },
+    {
+      "number": 221,
+      "text": "Was bezeichnet man als Hexenring? Wodurch entsteht er und bei welcher Pilzart kommt er z.B. vor?",
+      "points": 3
+    },
+    {
+      "number": 222,
+      "text": "Nennen Sie drei Gattungen, die zumindest im Jugendstadium eine Cortina aufweisen.",
+      "points": 3
+    },
+    {
+      "number": 223,
+      "text": "Anhand welcher Merkmale können die heimischen Arten der Gattung Hallimasch (Armillaria) unterschieden werden? Nennen Sie drei.",
+      "points": 3
+    },
+    {
+      "number": 224,
+      "text": "Beschreiben oder skizzieren Sie die Stielbasis von Perlpilz (Amanita rubescens), Pantherpilz (Amanita pantherina), Gelbem Knollenblätterpilz (Amanita citrina), Fuchsigem Scheidenstreifling (Amanita fulva) und Grünem Knollenblätterpilz (Amanita phalloides)",
+      "points": 5
+    },
+    {
+      "number": 225,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Grünen Knollenblätterpilz (Amanita phalloides), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 226,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Pantherpilz (Amanita pantherina), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 227,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Kahlen Krempling (Paxillus involutus agg.), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 228,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Ohrförmigen Weißseitling (Pleurocybella porrigens), führen Sie dabei fünf wichtige bestimmungsrelevante Merkmale an.",
+      "points": 5
+    },
+    {
+      "number": 229,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Grünling (Tricholoma equestre), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 230,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Zimtfarbenen Weichporling (Hapalopilus nidulans), führen Sie dabei fünf wichtige bestimmungsrelevante Merkmale an.",
+      "points": 5
+    },
+    {
+      "number": 231,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Orangefuchsigen Raukopf (Cortinarius orellanus), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 232,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Kegelhütigen Knollenblätterpilz (Amanita virosa), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 233,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Dottergelben Klumpfuß (Cortinarius vitellinus), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 234,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Gifthäubling (Galerina marginata agg.), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 235,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Ziegelroten Risspilz (Inosperma erubescens), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 236,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) die Frühjahrslorchel (Gyromitra esculenta agg.), führen Sie dabei fünf wichtige bestimmungsrelevante Merkmale an.",
+      "points": 5
+    },
+    {
+      "number": 237,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Spitzgebuckelten Raukopf (Cortinarius rubellus), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 238,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Königsfliegenpilz (Amanita regalis), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 239,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Fleischbraunen Schirmling (Lepiota brunneoincarnata), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 240,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Fleischrosa Schirmling (Lepiota subincarnata), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 241,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Gelbblättrigen Schirmling (Lepiota elaiophylla), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 242,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Duftenden Trichterling (Paralepistopsis/Clitocybe amoenolens), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 243,
+      "text": "Beschreiben Sie ausführlich (Hut, Stiel, Hymenophor, Trama, Ökologie) den Igelwulstling (Amanita solitaria), führen Sie dabei zehn wichtige bestimmungsrelevante Merkmale an.",
+      "points": 10
+    },
+    {
+      "number": 244,
+      "text": "Nennen Sie zwei essbare und zwei giftige Pilzarten mit fleischrosa Sporenpulver.",
+      "points": 4
+    },
+    {
+      "number": 245,
+      "text": "Nennen Sie zwei essbare und zwei giftige Pilzarten mit weißem bis cremefarbenem Sporenpulver.",
+      "points": 4
+    },
+    {
+      "number": 246,
+      "text": "Nennen Sie zwei essbare und zwei giftige Pilzarten mit rost- bis graubraunem Sporenpulver.",
+      "points": 4
+    },
+    {
+      "number": 247,
+      "text": "Nennen Sie zwei essbare und zwei giftige Pilzarten mit dunklem (dunkel-, violettbraun bis schwarz) Sporenpulver.",
+      "points": 4
+    },
+    {
+      "number": 248,
+      "text": "Welche Sporenpulverfarbe haben die Schnecklinge (Hygrophorus)?",
+      "points": 1
+    },
+    {
+      "number": 249,
+      "text": "Welche Sporenpulverfarbe haben die Häublinge (Galerina)?",
+      "points": 1
+    },
+    {
+      "number": 250,
+      "text": "Welche Sporenpulverfarbe haben die Faserlinge (Psathyrella)?",
+      "points": 1
+    },
+    {
+      "number": 251,
+      "text": "Welche Sporenpulverfarbe haben die Schüpplinge (Pholiota)?",
+      "points": 1
+    },
+    {
+      "number": 252,
+      "text": "Welche Sporenpulverfarbe haben die Schwefelköpfe (Hypholoma)?",
+      "points": 1
+    },
+    {
+      "number": 253,
+      "text": "Welche Sporenpulverfarbe haben die Scheidlinge (Volvariella)?",
+      "points": 1
+    },
+    {
+      "number": 254,
+      "text": "Welche Sporenpulverfarbe haben die Scheidenstreiflinge (Amanita sect. Vaginatae)?",
+      "points": 1
+    },
+    {
+      "number": 255,
+      "text": "Welche Sporenpulverfarbe haben die Knollenblätterpilze (Amanita)?",
+      "points": 1
+    },
+    {
+      "number": 256,
+      "text": "Welche Sporenpulverfarbe haben die Egerlinge (Agaricus)?",
+      "points": 1
+    },
+    {
+      "number": 257,
+      "text": "Welche Sporenpulverfarbe haben die Riesenschirmlinge (Macrolepiota)?",
+      "points": 1
+    },
+    {
+      "number": 258,
+      "text": "Welche Sporenpulverfarbe haben die Kahlköpfe (Psilocybe)?",
+      "points": 1
+    },
+    {
+      "number": 259,
+      "text": "Welche Sporenpulverfarbe haben die Trichterlinge (Clitocybe)?",
+      "points": 1
+    },
+    {
+      "number": 260,
+      "text": "Welche Sporenpulverfarbe haben die Dickröhrlinge (Boletus)?",
+      "points": 1
+    },
+    {
+      "number": 261,
+      "text": "Welche Sporenpulverfarbe haben die Kremplinge (Paxillus)?",
+      "points": 1
+    },
+    {
+      "number": 262,
+      "text": "Welche Sporenpulverfarbe hat das Kuhmaul (Gomphidius glutinosus)?",
+      "points": 1
+    },
+    {
+      "number": 263,
+      "text": "Durch welches Verfahren können Sie die Farbe von Sporenpulver feststellen? Bitte beschreiben Sie die Vorgehensweise.",
+      "points": 5
+    },
+    {
+      "number": 264,
+      "text": "Welche Ernährungsweise haben die Ritterlinge (Tricholoma)?",
+      "points": 1
+    },
+    {
+      "number": 265,
+      "text": "Welche Ernährungsweise haben die Faserlinge (Psathyrella)?",
+      "points": 1
+    },
+    {
+      "number": 266,
+      "text": "Welche Ernährungsweise haben die Häublinge (Galerina)?",
+      "points": 1
+    },
+    {
+      "number": 267,
+      "text": "Welche Ernährungsweise haben die Röhrlinge?",
+      "points": 1
+    },
+    {
+      "number": 268,
+      "text": "Welche Ernährungsweise haben die Schirmlinge (Lepiota)?",
+      "points": 1
+    },
+    {
+      "number": 269,
+      "text": "Welche Ernährungsweise haben die Pfifferlinge (Cantharellus)?",
+      "points": 1
+    },
+    {
+      "number": 270,
+      "text": "Welche Ernährungsweise haben die Tintlinge (Coprinus s.l.)?",
+      "points": 1
+    },
+    {
+      "number": 271,
+      "text": "Was verstehen Sie unter humanpathogenen Pilzen? Nennen Sie bitte ein Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 272,
+      "text": "Nennen Sie zwei Porlinge, die an Buche vorkommen.",
+      "points": 2
+    },
+    {
+      "number": 273,
+      "text": "Nennen Sie zwei Porlinge, die an Eiche vorkommen.",
+      "points": 2
+    },
+    {
+      "number": 274,
+      "text": "Nennen Sie zwei Porlinge, die an Birke vorkommen.",
+      "points": 2
+    },
+    {
+      "number": 275,
+      "text": "Nennen Sie zwei Porlinge, die an Fichte vorkommen.",
+      "points": 2
+    },
+    {
+      "number": 276,
+      "text": "Was sind coprophile Pilze?",
+      "points": 1
+    },
+    {
+      "number": 277,
+      "text": "Nennen Sie zwei auf Pilzen parasitierende Pilzarten mit ihrem Wirt.",
+      "points": 4
+    },
+    {
+      "number": 278,
+      "text": "Nennen Sie zwei Substrate auf denen Kernkeulen (Cordyceps s.l.) parasitieren können.",
+      "points": 2
+    },
+    {
+      "number": 279,
+      "text": "Nennen Sie vier Pilzarten, die mit Buche Mykorrhiza bilden können.",
+      "points": 4
+    },
+    {
+      "number": 280,
+      "text": "Nennen Sie vier Pilzarten, die mit Eiche Mykorrhiza bilden können.",
+      "points": 4
+    },
+    {
+      "number": 281,
+      "text": "Nennen Sie vier Pilzarten, die mit Birke Mykorrhiza bilden können.",
+      "points": 4
+    },
+    {
+      "number": 282,
+      "text": "Nennen Sie vier Pilzarten, die mit Fichte Mykorrhiza bilden können.",
+      "points": 4
+    },
+    {
+      "number": 283,
+      "text": "Sie finden einen Pilz mit Hut, Stiel und poriger Fruchtschicht auf einem Baumstumpf wachsend. Welche Art könnte es sein? Nennen Sie zwei Möglichkeiten.",
+      "points": 2
+    },
+    {
+      "number": 284,
+      "text": "Sie finden Goldröhrlinge (Suillus grevellei) und Butterpilze (Suillus luteus). Welche Baumarten erwarten Sie bei welchen Pilzen?",
+      "points": 2
+    },
+    {
+      "number": 285,
+      "text": "Was liefert der Pilz der Pflanze bei einer Mykorrhiza?",
+      "points": 2
+    },
+    {
+      "number": 286,
+      "text": "Was verstehen Sie unter Ekto-Mykorrhiza?",
+      "points": 2
+    },
+    {
+      "number": 287,
+      "text": "Was verstehen Sie unter Endo-Mykorrhiza?",
+      "points": 2
+    },
+    {
+      "number": 288,
+      "text": "Was liefert die Pflanze dem Pilz bei einer Mykorrhiza?",
+      "points": 2
+    },
+    {
+      "number": 289,
+      "text": "Nennen Sie drei Pilzarten, die speziell in Auwäldern vorkommen.",
+      "points": 3
+    },
+    {
+      "number": 290,
+      "text": "Nennen Sie drei Pilzarten, die speziell in Mooren zu finden sind.",
+      "points": 3
+    },
+    {
+      "number": 291,
+      "text": "Nennen Sie drei Pilzarten, die speziell auf Magerrasen vorkommen.",
+      "points": 3
+    },
+    {
+      "number": 292,
+      "text": "Nennen Sie drei Pilzarten, die Sie speziell in Buchenwäldern finden können.",
+      "points": 3
+    },
+    {
+      "number": 293,
+      "text": "Nennen Sie drei Pilzarten, die Sie speziell in Eichenwäldern finden können.",
+      "points": 3
+    },
+    {
+      "number": 294,
+      "text": "Nennen Sie drei Pilzarten, die speziell in Kiefernwäldern zu finden sind.",
+      "points": 3
+    },
+    {
+      "number": 295,
+      "text": "Nennen Sie drei Pilzarten, die speziell in Fichtenwäldern zu finden sind.",
+      "points": 3
+    },
+    {
+      "number": 296,
+      "text": "Nennen Sie drei Pilzarten, die Sie speziell in Tannenwäldern finden können.",
+      "points": 3
+    },
+    {
+      "number": 297,
+      "text": "Pilze ernähren sich wie Menschen und Tiere. Wie nennt man das?",
+      "points": 1
+    },
+    {
+      "number": 298,
+      "text": "Wie nennt man den Abbau von Lignin im Holz durch Pilze?",
+      "points": 1
+    },
+    {
+      "number": 299,
+      "text": "Wie nennt man den Abbau von Zellulose im Holz durch Pilze?",
+      "points": 1
+    },
+    {
+      "number": 300,
+      "text": "Nennen Sie fünf parasitische Pilzarten.",
+      "points": 5
+    },
+    {
+      "number": 301,
+      "text": "Was sind Saprobionten? Nennen Sie ein Pilzbeispiel.",
+      "points": 3
+    },
+    {
+      "number": 302,
+      "text": "Kann man den Falten-Tintling (Coprinopsis atramentaria) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 303,
+      "text": "Ist der Butterpilz (Suillus luteus) ein Speisepilz? Wenn ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 304,
+      "text": "Ist der Grünling (Tricholoma equestre) ein Speisepilz? Wenn ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 305,
+      "text": "Kann man den Fuchsigen Rötelritterling (Lepista flaccida) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 306,
+      "text": "Kann man die Nebelkappe (Clitocybe nebularis) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 307,
+      "text": "Kann man die Stinkmorchel (Phallus impudicus) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 308,
+      "text": "Kann man den Keulenfußtrichterling (Ampulloclitocybe clavipes) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 309,
+      "text": "Kann man den Hallimasch (Armillaria ostoyae) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 310,
+      "text": "Kann man den Muschelseitling (Panellus serotinus) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 311,
+      "text": "Kann man den Wolligen Milchling (Lactarius vellereus) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 312,
+      "text": "Kann man den Klebrigen Hörnling (Calocera viscosa) zum Essen freigeben: nein, ja, mit welchen Einschränkungen?",
+      "points": 2
+    },
+    {
+      "number": 313,
+      "text": "Wie beurteilen Sie den Speisewert aller echten Trüffeln (Tuber sp.)?",
+      "points": 1
+    },
+    {
+      "number": 314,
+      "text": "Ihnen werden zu einer Pilzberatung schmächtige, weiße Seitlinge vorgelegt. Der Ratsuchende konnte zum Substrat keine Angaben machen. Geben Sie diese frei? Bitte begründen Sie kurz Ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 315,
+      "text": "Wie beurteilen Sie den Speisewert von gilbenden Champignons?",
+      "points": 2
+    },
+    {
+      "number": 316,
+      "text": "Wie beurteilen Sie den Speisewert von bräunlichen, hygrophanen Trichterlingen mit Anis-Geruch?",
+      "points": 1
+    },
+    {
+      "number": 317,
+      "text": "Gibt es essbare Ritterlinge? Wenn ja nennen Sie ein Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 318,
+      "text": "Wie beurteilen Sie den Speisewert von fleischigen Stachelpilzen mit orangegelben bis -rötlichen Hutfarben?",
+      "points": 1
+    },
+    {
+      "number": 319,
+      "text": "Sind alle tödlich giftigen Pilzarten Mykorrhizapilze? Bitte begründen Sie Ihre Antwort.",
+      "points": 1
+    },
+    {
+      "number": 320,
+      "text": "Gibt es giftige Röhrlinge mit weißen oder gelben Poren? Falls ja, nennen Sie zwei Beispiele.",
+      "points": 3
+    },
+    {
+      "number": 321,
+      "text": "Wie beurteilen Sie den Speisewert aller Scheidenstreiflinge (Amanita subgen. Amanita sect. Vaginatae)?",
+      "points": 1
+    },
+    {
+      "number": 322,
+      "text": "In die Beratung wird ein 30 cm großer Pilz mit genattertem Stiel und beweglichem Ring gebracht. Um welche Art handelt es sich und geben Sie ihn frei?",
+      "points": 2
+    },
+    {
+      "number": 323,
+      "text": "Nennen Sie drei bittere Vertreter der Röhrlinge.",
+      "points": 3
+    },
+    {
+      "number": 324,
+      "text": "Ihnen wird ein großer Korb mit Grünlingen (Tricholoma equestre) zu einer Beratung vorgelegt. Nennen Sie drei Argumente mit denen Sie den Ratsuchenden vom Verzehr abhalten!",
+      "points": 3
+    },
+    {
+      "number": 325,
+      "text": "Ein Pilzsammler bringt ihnen 2 Kisten mit über 5 kg alten, vermadeten Steinpilzen in die Beratung. Was sagen Sie ihm?",
+      "points": 5
+    },
+    {
+      "number": 326,
+      "text": "Aus welchen Gründen empfehlen Sie den Verzehr von rohen Pilzen nicht? Nennen Sie drei.",
+      "points": 3
+    },
+    {
+      "number": 327,
+      "text": "Auf welche Gefahren weisen Sie im Zusammenhang mit Pilzverzehr hin?",
+      "points": 5
+    },
+    {
+      "number": 328,
+      "text": "Ihnen wird ein großer Korb mit Samtfußkremplingen zur Beratung gebracht. Geben Sie diese zum Verzehr frei? Begründen Sie Ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 329,
+      "text": "Nennen Sie drei Dinge, die Sie bei der Zubereitung von Speisepilzen beachten müssen.",
+      "points": 3
+    },
+    {
+      "number": 330,
+      "text": "Nennen Sie drei Merkmale, woran Sie überständige Fruchtkörper erkennen.",
+      "points": 3
+    },
+    {
+      "number": 331,
+      "text": "Nennen Sie drei Merkmale, woran Sie einen frischen Champignon (Agaricus) erkennen.",
+      "points": 3
+    },
+    {
+      "number": 332,
+      "text": "Sie haben als zukünftiger Pilzsachverständiger die Verpflichtung, sich regelmäßig weiterzubilden. In welchen Zeitabständen sollten Sie mindestens an einer Weiterbildung teilnehmen?",
+      "points": 1
+    },
+    {
+      "number": 333,
+      "text": "Als künftiger Pilzsachverständiger haben Sie gegenüber der DGfM die Verpflichtung, jährlich Rechenschaft über Ihre Tätigkeit abzulegen. Auf welche Weise können Sie den Jahresbericht abgeben?",
+      "points": 1
+    },
+    {
+      "number": 334,
+      "text": "Welche Vorteile bringt für Sie als PSV eine Mitgliedschaft in der DGfM?",
+      "points": 2
+    },
+    {
+      "number": 335,
+      "text": "Quer über den Forstweg in Ihrem Wald ist ein rot-weißes Plastikband gespannt, ansonsten sind keine weiteren Hinweisschilder vorhanden. Was bedeutet das für Sie als Pilzsucher?",
+      "points": 1
+    },
+    {
+      "number": 336,
+      "text": "Sie erhalten einen Telefonanruf eines Ratsuchenden, der Ihnen die in seinem Garten wachsenden Pilze beschreibt („Hut weiß“ und „Lamellen jung rosa, alt dunkelbraun“) und um Bestätigung seiner Bestimmung als Champignons bittet. Wie verhalten Sie sich?",
+      "points": 2
+    },
+    {
+      "number": 337,
+      "text": "In einem Vergiftungsfall schickt Ihnen das Krankenhaus Handybilder des in Frage kommenden Pilzes. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 338,
+      "text": "Sie sprechen einen Supermarktleiter auf die offensichtlich verdorbenen Pfifferlinge an. Muss dieser daraufhin die Ware aus dem Verkehr nehmen? Begründen Sie Ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 339,
+      "text": "Auf ihrer Exkursion sammeln Teilnehmer psilocybinhaltige Pilze. Wie reagieren Sie darauf?",
+      "points": 2
+    },
+    {
+      "number": 340,
+      "text": "Ihnen werden eindeutige Bilder von Maronenröhrlingen (Imleria badia) zugeschickt, mit der Bitte um Bestätigung zur Essensfreigabe. Wie verhalten Sie sich?",
+      "points": 2
+    },
+    {
+      "number": 341,
+      "text": "Gibt es giftige Porlinge? Falls ja, bitte ein Beispiel nennen.",
+      "points": 2
+    },
+    {
+      "number": 342,
+      "text": "Gibt es tödlich giftige Röhrlinge? Wenn ja, bitte ein Beispiel nennen.",
+      "points": 1
+    },
+    {
+      "number": 343,
+      "text": "Wie lautet die Täublingsregel und für welche anderen Pilzgruppen gilt diese auch?",
+      "points": 2
+    },
+    {
+      "number": 344,
+      "text": "Auf welche Punkte weisen Sie Exkursionsteilnehmer zu Beginn einer Exkursion hin (drei Punkte nennen)?",
+      "points": 3
+    },
+    {
+      "number": 345,
+      "text": "Wie lautet die Stäublingsregel und welcher ähnliche Bauchpilz könnte zu kritischen Verwechslungen führen?",
+      "points": 2
+    },
+    {
+      "number": 346,
+      "text": "Zur Pilzberatung kommt eine Person, die in ihrem Korb drei kg Wiesenellerlinge (Cuphophyllus pratensis) hat. Was erzählen Sie ihr?",
+      "points": 2
+    },
+    {
+      "number": 347,
+      "text": "Zur Pilzberatung kommt eine Person mit einem Korb voll Stockschwämmchen-Hüte (Kuehneromyces mutabilis) Was erzählen Sie ihr?",
+      "points": 2
+    },
+    {
+      "number": 348,
+      "text": "Zur Pilzberatung kommt eine Person, die in ihrem Korb drei Dutzend Täublinge in verschiedenen Farben hat. Was erzählen Sie ihr?",
+      "points": 2
+    },
+    {
+      "number": 349,
+      "text": "Warum sollen Pilze immer gut durchgegart werden? Bitte zwei Gründe nennen.",
+      "points": 2
+    },
+    {
+      "number": 350,
+      "text": "Welches Sammelgefäß empfehlen Sie für Pilze und welches auf keinen Fall?",
+      "points": 2
+    },
+    {
+      "number": 351,
+      "text": "Sind Täublinge mit rotem Hut immer scharf? Begründen Sie Ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 352,
+      "text": "Auf welchem Holz wächst das Stockschwämmchen?",
+      "points": 1
+    },
+    {
+      "number": 353,
+      "text": "Was gilt in Naturschutzgebieten hinsichtlich der Mitnahme von Pilzen und Beeren, die man ohne den Weg zu verlassen erreichen kann?",
+      "points": 1
+    },
+    {
+      "number": 354,
+      "text": "Welche giftigen/bitteren Röhrlinge haben ein Stielnetz? Nennen Sie drei Arten.",
+      "points": 3
+    },
+    {
+      "number": 355,
+      "text": "Nennen Sie drei handelsübliche Zuchtpilze!",
+      "points": 3
+    },
+    {
+      "number": 356,
+      "text": "Welcher Warengruppe sind Pilze im Groß- und Einzelhandel zugeordnet?",
+      "points": 1
+    },
+    {
+      "number": 357,
+      "text": "Woran erkennen Sie alte Pilze? Nennen Sie bitte drei Kriterien.",
+      "points": 3
+    },
+    {
+      "number": 358,
+      "text": "Nennen Sie drei Hauptbestandteile eines Pilzfruchtkörpers.",
+      "points": 3
+    },
+    {
+      "number": 359,
+      "text": "Was ist ein Exsikkat und wozu dient es?",
+      "points": 2
+    },
+    {
+      "number": 360,
+      "text": "Was verstehen Sie unter einem dichotomen Schlüssel?",
+      "points": 2
+    },
+    {
+      "number": 361,
+      "text": "Nennen Sie drei sogenannte Vitalpilze.",
+      "points": 3
+    },
+    {
+      "number": 362,
+      "text": "Nennen Sie zwei Pflichten, die Sie als PSV der DGfM gegenüber haben.",
+      "points": 2
+    },
+    {
+      "number": 363,
+      "text": "Welche Gesetze und Vorschriften sind von Ihnen bei Pilzwanderungen zu beachten?",
+      "points": 2
+    },
+    {
+      "number": 364,
+      "text": "Welche Fruchtkörper empfehlen Sie nicht zum Verzehr zu sammeln? Nennen Sie vier Punkte.",
+      "points": 4
+    },
+    {
+      "number": 365,
+      "text": "Mit welchen Lebensmitteln sind Pilze und ihre Handhabung vergleichbar?",
+      "points": 2
+    },
+    {
+      "number": 366,
+      "text": "Darf ein Pilzgericht wieder aufgewärmt werden? Begründen Sie Ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 367,
+      "text": "Wie oft und in welcher Menge empfehlen Sie Ratsuchenden den Verzehr von Waldpilzen, ohne durch radioaktive Belastung Schaden zu nehmen?",
+      "points": 2
+    },
+    {
+      "number": 368,
+      "text": "Was ist laut Waldschutzgesetz zwischen März und November im Wald untersagt?",
+      "points": 1
+    },
+    {
+      "number": 369,
+      "text": "Welche Empfehlung geben Sie Ratsuchenden zur Lagerung von Pilzen? Nennen Sie drei Punkte.",
+      "points": 3
+    },
+    {
+      "number": 370,
+      "text": "Nennen Sie drei Pilzarten, die häufig von Schimmelpilzen befallen werden.",
+      "points": 3
+    },
+    {
+      "number": 371,
+      "text": "Im vorgelegten Sammelgut finden sich neben grünen Speisetäublingen auch Hüte von Grünen Knollenblätterpilzen (Amanita phalloides). Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 372,
+      "text": "Bei gesammelten Stockschwämmchen finden Sie auch Gifthäublinge (Galerina marginata agg.). Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 373,
+      "text": "Sie erhalten einen Anruf von einem aufgeregten Pilzsammler, der gerade weiße Lamellenpilze gegessen hat und jetzt vermutet, Knollenblätterpilze zu sich genommen zu haben. Wie gehen Sie vor?",
+      "points": 5
+    },
+    {
+      "number": 374,
+      "text": "Wie sollten frische Pilze transportiert und gelagert werden?",
+      "points": 4
+    },
+    {
+      "number": 375,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung eine bunt gemischte Sammlung von ca. 3 kg Frischpilzen vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 376,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung 120 Fruchtkörper vom Kahlen Krempling (Paxillus involutus agg.) vor. Welche Empfehlungen geben Sie?",
+      "points": 3
+    },
+    {
+      "number": 377,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar eines Ziegenfußporlings (Albatrellus pes-caprae) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 378,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar eines Kammporlings (Albatrellus cristatus) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 379,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar eines Schafporlings (Albatrellus ovinus) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 380,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar eines Semmelporlings (Albatrellus confluens) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 381,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung mehrere Exemplare des Kirschroten Saftlings (Hygrocybe coccinea) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 382,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung mehrere Exemplare des Erlengrüblings (Gyrodon lividus) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 383,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar des Königsröhrlings (Butyriboletus regius) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 384,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ein Exemplar eines Granatroten Saftlings (Hygrocybe punicea) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 385,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung 37 stattliche Steinpilze (Boletus edulis) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 386,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung 54 verschieden große Birkenpilze (Leccinium scabrum agg.) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 387,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung 54 verschieden große Espenrotkappen (Leccinum leucopodium) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 388,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ca. 3 kg Pfifferlinge (Cantharellus cibarius agg.) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 389,
+      "text": "Ein Ratsuchender legt Ihnen in der Pilzberatung ca. 3 kg Trompetenpfifferlinge (Cantharellus tubaeformis) vor. Wie verhalten Sie sich?",
+      "points": 3
+    },
+    {
+      "number": 390,
+      "text": "Was empfehlen Sie für den Verzehr von Austernseitling (Pleurotus ostratus), Parasol (Macrolepiota procera agg.) und Perlpilz (Amanita rubescens)?",
+      "points": 1
+    },
+    {
+      "number": 391,
+      "text": "Welche Daten sind für eine Ankündigung Ihrer Pilzexkursion unabdingbar?",
+      "points": 6
+    },
+    {
+      "number": 392,
+      "text": "Was sollten die Teilnehmer Ihrer Pilzexkursion unbedingt dabeihaben?",
+      "points": 3
+    },
+    {
+      "number": 393,
+      "text": "Wo können Sie Ihre Pilzberatungen öffentlichkeitswirksam ankündigen? Nennen Sie drei Möglichkeiten.",
+      "points": 3
+    },
+    {
+      "number": 394,
+      "text": "Nennen Sie drei Möglichkeiten, wie Sie sich aktiv in der DGfM einbringen können.",
+      "points": 3
+    },
+    {
+      "number": 395,
+      "text": "Was verstehen Sie unter einem Speisepilz?",
+      "points": 3
+    },
+    {
+      "number": 396,
+      "text": "Ihnen wird ein Korb nur mit Pilzhüten, die Sie sicher als Egerlingshüte (Agaricus sp.) bestimmen können, zur Beratung vorgelegt. Wie verhalten Sie sich? Geben Sie diese zum Verzehr frei und wenn ja warum?",
+      "points": 1
+    },
+    {
+      "number": 397,
+      "text": "Ihnen wird zur Beratung ein Korb mit Fahlen Röhrlingen (Hemileccinum impolitum) vorgelegt. Was sagen Sie dem Ratsuchenden?",
+      "points": 1
+    },
+    {
+      "number": 398,
+      "text": "Nennen Sie drei Pilzgattungen, die lt. Bundesartenschutzverordnung (BArtSchV, Anl 1) besonders geschützt sind und in Deutschland nicht gesammelt werden dürfen.",
+      "points": 3
+    },
+    {
+      "number": 399,
+      "text": "Nennen Sie drei Pilzarten, die lt. Bundesartenschutzverordnung (BArtSchV, Anl 1) besonders geschützt sind und in Deutschland nicht gesammelt werden dürfen.",
+      "points": 3
+    },
+    {
+      "number": 400,
+      "text": "Nennen Sie drei Pilzarten, die lt. Bundesartenschutzverordnung (BArtSchV, §2 Abs 1) besonders geschützt sind und in Deutschland trotzdem in geringer Menge zum eigenen Verbrauch gesammelt werden dürfen.",
+      "points": 3
+    },
+    {
+      "number": 401,
+      "text": "Nennen Sie zwei Pilzgattungen, die lt. Bundesartenschutzverordnung (BArtSchV, §2 Abs 1) besonders geschützt sind und in Deutschland trotzdem in geringer Menge zum eigenen Verbrauch gesammelt werden dürfen.",
+      "points": 2
+    },
+    {
+      "number": 402,
+      "text": "Unter welchen Voraussetzungen dürfen in einem Privatwald Pilze gesammelt werden?",
+      "points": 1
+    },
+    {
+      "number": 403,
+      "text": "Auf welchen Flächen dürfen keine Pilze gesammelt werden?",
+      "points": 3
+    },
+    {
+      "number": 404,
+      "text": "Was versteht man in Bezug auf Pilze unter einer \"Roten Liste\" und welche Bedeutung hat sie für den Natur- und Artenschutz?",
+      "points": 2
+    },
+    {
+      "number": 405,
+      "text": "Welche Einschränkungen muss der Pilzsammler in Bezug auf \"Rote Liste\"-Arten beachten?",
+      "points": 1
+    },
+    {
+      "number": 406,
+      "text": "Wie lautet die Kernaussage des Bundesnaturschutzgesetzes (BNatSchG, §44) bezüglich der Vermarktung besonders geschützter Pilzarten z. B. Steinpilze (Boletus edulis)?",
+      "points": 1
+    },
+    {
+      "number": 407,
+      "text": "Welche Sammelbeschränkung ist auch für Arten zu beachten, die weder gefährdet noch geschützt sind?",
+      "points": 1
+    },
+    {
+      "number": 408,
+      "text": "Nennen Sie drei Arten/Gattungen die nach der Bundesartenschutzverordnung geschützt sind, jedoch für den Eigenbedarf gesammelt werden dürfen.",
+      "points": 3
+    },
+    {
+      "number": 409,
+      "text": "Erläutern Sie, ob Sie selbst gesammelte Pfifferlinge (Cantharellus cibarius agg.) an ein Restaurant verkaufen dürfen.",
+      "points": 1
+    },
+    {
+      "number": 410,
+      "text": "Erläutern Sie, ob Sie in Ihrem eigenen Garten Trüffeln (Tuber spec.) sammeln/ausgraben dürfen.",
+      "points": 1
+    },
+    {
+      "number": 411,
+      "text": "Erläutern Sie, ob Sie selbst angebaute Trüffel (Tuber) vermarkten dürfen.",
+      "points": 1
+    },
+    {
+      "number": 412,
+      "text": "Erläutern Sie, ob Sie Morcheln (Morchella) in unbegrenzter Menge zum Essen sammeln dürfen.",
+      "points": 1
+    },
+    {
+      "number": 413,
+      "text": "Erläutern Sie, ob Sie Königsröhrlinge (Butyriboletus regius) zum Essen sammeln dürfen.",
+      "points": 1
+    },
+    {
+      "number": 414,
+      "text": "Was ist bezüglich der Menge an gesammelten Pilzen zu beachten, selbst wenn diese nicht laut Bundesartenschutzverordnung (BArtSchV) besonders geschützt sind?",
+      "points": 1
+    },
+    {
+      "number": 415,
+      "text": "Welche Einschränkungen für den Pilzsammler sind speziell in einem Naturpark zu beachten?",
+      "points": 1
+    },
+    {
+      "number": 416,
+      "text": "Welche Einschränkungen für den Pilzsammler sind speziell in einem Nationalpark zu beachten?",
+      "points": 1
+    },
+    {
+      "number": 417,
+      "text": "Nennen Sie drei Hauptursachen, warum Pilzarten im Rückgang befindlich bzw. vom Aussterben bedroht sind.",
+      "points": 3
+    },
+    {
+      "number": 418,
+      "text": "Erläutern Sie, ob Sie selbst gesammelte Speisemorcheln (Morchella esculenta) auf dem Markt verkaufen dürfen.",
+      "points": 1
+    },
+    {
+      "number": 419,
+      "text": "Ein Pilzsammler bringt einen Korb mit verschiedenen Saftlingen in die Beratung. Was sagen Sie ihm?",
+      "points": 2
+    },
+    {
+      "number": 420,
+      "text": "Was ist zu beachten, wenn ein Förster die von Ihnen gesammelte Pilzmenge kontrollieren möchte?",
+      "points": 1
+    },
+    {
+      "number": 421,
+      "text": "Der Verlust von Lebensraum und Habitaten gehört zu den wichtigsten Gründen, warum Pilzarten stark im Rückgang begriffen oder sogar vom Aussterben bedroht sind. Nennen Sie zwei weitere Gründe.",
+      "points": 2
+    },
+    {
+      "number": 422,
+      "text": "Wie können Sie als PSV aktiv zum Pilzschutz beitragen?",
+      "points": 3
+    },
+    {
+      "number": 423,
+      "text": "Was hat jeder laut Bundesnaturschutzgesetz zu beachten, um zu der Verwirklichung der Ziele des Naturschutzes und der Landschaftspflege beizutragen?",
+      "points": 1
+    },
+    {
+      "number": 424,
+      "text": "Was ist zu beachten, wenn Sie in Deutschland Trüffel (Tuber) sammeln wollen?",
+      "points": 1
+    },
+    {
+      "number": 425,
+      "text": "Nennen Sie vier Pilzarten, die Ihnen in einer Birkenallee begegnen können.",
+      "points": 4
+    },
+    {
+      "number": 426,
+      "text": "Nennen Sie vier Pilzarten, die Ihnen im sauren Fichtenwald begegnen können.",
+      "points": 4
+    },
+    {
+      "number": 427,
+      "text": "Nennen Sie vier Pilzarten, die Ihnen auf einer extensiv beweideten Wiese (ohne Bäume) begegnen können.",
+      "points": 4
+    },
+    {
+      "number": 428,
+      "text": "Nennen Sie vier Pilzarten, die Ihnen im Kalk-Buchenwald begegnen können.",
+      "points": 4
+    },
+    {
+      "number": 429,
+      "text": "Anhand ihrer Ernährungsweise kann man Pilze in drei große Gruppen einteilen. Wie heißen diese? Nennen Sie jeweils ein Beispiel.",
+      "points": 6
+    },
+    {
+      "number": 430,
+      "text": "Nennen Sie drei parasitische Pilzarten und ihre Wirte.",
+      "points": 6
+    },
+    {
+      "number": 431,
+      "text": "Nennen Sie drei Tierarten, denen Pilze als wichtige Nahrungsquelle oder Lebensraum dienen.",
+      "points": 3
+    },
+    {
+      "number": 432,
+      "text": "Nennen Sie zwei Porlinge, die fast ausschließlich nur an einem Substrat (Baumart) vorkommen und die jeweiligen Substrate.",
+      "points": 4
+    },
+    {
+      "number": 433,
+      "text": "Nennen Sie drei Folgezersetzer, die an verschiedenen Substraten vorkommen können und typischerweise häufig an bereits stark abgebautem Holz zu finden sind.",
+      "points": 3
+    },
+    {
+      "number": 434,
+      "text": "Erläutern Sie den Begriff Hypogäen. Nennen Sie ein Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 435,
+      "text": "Was ist eine Flechte und welche Pilzgruppe ist hauptsächlich daran beteiligt?",
+      "points": 2
+    },
+    {
+      "number": 436,
+      "text": "Erläutern Sie den Begriff Symbiose und nennen Sie ein Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 437,
+      "text": "Was sind phytoparasitische Kleinpilze? Nennen Sie dazu die drei Hauptgruppen (Beispiele).",
+      "points": 4
+    },
+    {
+      "number": 438,
+      "text": "Was verstehen Sie unter Braunfäule, was unter Weißfäule? Nennen Sie dazu jeweils eine Pilzart.",
+      "points": 4
+    },
+    {
+      "number": 439,
+      "text": "Nennen Sie drei Arten von Mykorrhiza-Pilzen mit ihren jeweiligen bevorzugten Baumpartnern.",
+      "points": 6
+    },
+    {
+      "number": 440,
+      "text": "Erläutern Sie die wichtige ökologische Bedeutung der Pilze im Naturhaushalt anhand von drei Beispielen.",
+      "points": 3
+    },
+    {
+      "number": 441,
+      "text": "Nennen und erläutern Sie die verschiedenen Strategien zur Ernährungsweise der Pilze.",
+      "points": 6
+    },
+    {
+      "number": 442,
+      "text": "Nennen Sie drei Speisepilze, die an Holz wachsen.",
+      "points": 3
+    },
+    {
+      "number": 443,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Tanne (Abies alba) erkennen und von einer Fichte (Picea abies) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 444,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Fichte (Picea abies) erkennen und von einer Kiefer (Pinus sylvestris) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 445,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Wald-Kiefer (Pinus sylvestris) erkennen und von einer Tanne (Abies alba) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 446,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Lärche (Larix decidua) erkennen und von einer Fichte (Picea abies) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 447,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Eibe (Taxus baccata) erkennen und von einer Fichte (Picea abies) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 448,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Birke (Betula sp.) erkennen und von einer Hainbuche (Carpinus betulus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 449,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Buche (Fagus sylvatica) erkennen und von einer Eiche (Quercus sp.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 450,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Eiche (Quercus sp.) erkennen und von einer Edelkastanie (Castanea sativa) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 451,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Hainbuche (Carpinus betulus) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 452,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Esche (Fraxinus exelsior) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 453,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Espe (Populus tremula) erkennen und von einer Eiche (Quercus sp.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 454,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie einen Ahorn (Acer sp.) erkennen und von einer Eiche (Quercus sp.) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 455,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie Erlen (Alnus sp.) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 456,
+      "text": "Nennen Sie zwei wichtige Merkmale, an denen Sie eine Edelkastanie (Castanea sativa) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 457,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Rosskastanie (Aesculus hippocastanum) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 458,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Vogelkirsche (Prunus avium) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 459,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Linde (Tilia sp.) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 460,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Weide (Salix sp.) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 461,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Ulme (Ulmus sp.) erkennen und von einer Buche (Fagus sylvatica) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 462,
+      "text": "Erläutern Sie zwei wichtige Merkmale, an denen Sie eine Hasel (Corylus allevana) erkennen und von einer Hainbuche (Carpinus betulus) unterscheiden können.",
+      "points": 2
+    },
+    {
+      "number": 463,
+      "text": "Nennen Sie je zwei Pilzarten, die vorwiegend auf saurem Boden bzw. auf basischem Untergrund vorkommen.",
+      "points": 4
+    },
+    {
+      "number": 464,
+      "text": "Nennen Sie drei spezielle Habitate (Pflanzengesellschaften; kein Holz oder Waldboden!) und jeweils eine Pilzart, die dort typischerweise vorkommt.",
+      "points": 6
+    },
+    {
+      "number": 465,
+      "text": "Nennen Sie zwei Pilzarten, deren Vorkommen unabhängig vom pH-Wert des Bodens ist.",
+      "points": 2
+    },
+    {
+      "number": 466,
+      "text": "Nennen Sie je eine Zeigerpflanze für saure Standorte und basischen Untergrund.",
+      "points": 2
+    },
+    {
+      "number": 467,
+      "text": "Nennen Sie je eine Zeigerpflanze für magere und nährstoffreiche Standortbedingungen.",
+      "points": 2
+    },
+    {
+      "number": 468,
+      "text": "Nennen Sie je eine Zeigerpflanze für feuchte/nasse und extrem trockene Standorte.",
+      "points": 2
+    },
+    {
+      "number": 469,
+      "text": "Nennen Sie je eine Zeigerpflanze für Schatten und vollsonnige Standorte.",
+      "points": 2
+    },
+    {
+      "number": 470,
+      "text": "Nennen Sie drei Möglichkeiten, wie Pilzsporen verbreitet werden können, bitte mit Beispielarten.",
+      "points": 6
+    },
+    {
+      "number": 471,
+      "text": "Nennen Sie drei typische Pilzarten, die Sie im Januar finden können.",
+      "points": 3
+    },
+    {
+      "number": 472,
+      "text": "Nennen Sie drei typische Pilzarten, die Sie im April finden können.",
+      "points": 3
+    },
+    {
+      "number": 473,
+      "text": "Nennen Sie drei Bedingungen, die erfüllt sein müssen, damit ein Pilzmyzel wachsen kann.",
+      "points": 3
+    },
+    {
+      "number": 474,
+      "text": "Nennen Sie drei Bedingungen, die erfüllt sein müssen, damit ein Pilzmyzel Fruchtkörper bilden kann.",
+      "points": 3
+    },
+    {
+      "number": 475,
+      "text": "Nennen Sie jeweils zwei Pilzarten, die vorwiegend an Laub- bzw. an Nadelholz wachsen.",
+      "points": 4
+    },
+    {
+      "number": 476,
+      "text": "Nennen Sie jeweils zwei Pilzarten, die Weiß- bzw. Braunfäule verursachen.",
+      "points": 4
+    },
+    {
+      "number": 477,
+      "text": "Nennen Sie eine saprobiontische Pilzart, die auf Zapfen wächst.",
+      "points": 1
+    },
+    {
+      "number": 478,
+      "text": "Was ist Geotropismus und welche Art des Geotropismus ist bei Pilzen verbreitet?",
+      "points": 2
+    },
+    {
+      "number": 479,
+      "text": "Was sind Nematoden und was haben sie mit Pilzen zu tun?",
+      "points": 2
+    },
+    {
+      "number": 480,
+      "text": "Nennen Sie fünf Mykorrhizapilze, die jeweils an eine Baumart gebunden sind sowie die zugehörige Baumart.",
+      "points": 10
+    },
+    {
+      "number": 481,
+      "text": "Wie verbreiten sich Pilze? Nennen Sie zwei Beispiele.",
+      "points": 2
+    },
+    {
+      "number": 482,
+      "text": "Wie verbreiten sich Trüffel trotz ihrer hypogäischen Lebensweise?",
+      "points": 1
+    },
+    {
+      "number": 483,
+      "text": "Nennen Sie zwei für den Menschen potentiell tödlich giftige Pilzarten, die an Holz wachsen.",
+      "points": 2
+    },
+    {
+      "number": 484,
+      "text": "Nennen Sie zwei halluzinogen wirkende Pilzarten.",
+      "points": 2
+    },
+    {
+      "number": 485,
+      "text": "Nach Verzehr von unbekannten Risspilzen treten u.a. Halluzinationen und Wahnvorstellungen auf. Welcher Giftstoff ist dafür verantwortlich?",
+      "points": 1
+    },
+    {
+      "number": 486,
+      "text": "Nennen Sie alle tödlich giftigen Porlinge.",
+      "points": 1
+    },
+    {
+      "number": 487,
+      "text": "Nennen Sie zwei giftige Röhrlinge.",
+      "points": 2
+    },
+    {
+      "number": 488,
+      "text": "Nennen Sie drei Giftpilze, die auf Holz wachsen.",
+      "points": 3
+    },
+    {
+      "number": 489,
+      "text": "Ihnen wird ein Korb mit Morcheln (Morchella sp.) zu einer Untersuchung vorgelegt. Auf welche möglichen Gefahren weisen Sie hin?",
+      "points": 2
+    },
+    {
+      "number": 490,
+      "text": "Sind Pilze, die angenehm nach etwas Essbarem riechen, grundsätzlich essbar?",
+      "points": 1
+    },
+    {
+      "number": 491,
+      "text": "Bitte nennen Sie je zwei Beispiele für essbare und für giftige Schlauchpilze.",
+      "points": 4
+    },
+    {
+      "number": 492,
+      "text": "Beschreiben Sie die Phasen einer typischen Pantherpilz (Amanita pantherina)-Vergiftung.",
+      "points": 3
+    },
+    {
+      "number": 493,
+      "text": "Beschreiben Sie die Phasen einer typischen Vergiftung nach dem Verzehr des Grünen Knollenblätterpilzes (Amanita phalloides).",
+      "points": 3
+    },
+    {
+      "number": 494,
+      "text": "Wie lange kann die Latenzzeit bei gastrointenstinalem Syndrom sein?",
+      "points": 1
+    },
+    {
+      "number": 495,
+      "text": "Welche Syndrome können Risspilze (Inocybe) auslösen? Beschreiben Sie kurz die wichtigsten Symptome.",
+      "points": 4
+    },
+    {
+      "number": 496,
+      "text": "Wie äußert sich das Morchella-Syndrom und in welchen Fällen kann es auftreten?",
+      "points": 3
+    },
+    {
+      "number": 497,
+      "text": "Bei welchen Pilzen kann es zu Vergiftungserscheinungen bei zeitgleichem Alkoholgenuss kommen? Bitte nennen Sie zwei Arten aus zwei verschiedenen Gattungen.",
+      "points": 2
+    },
+    {
+      "number": 498,
+      "text": "Bei einem Patienten treten starke Schmerzen der Oberschenkelmuskulatur sowie braun gefärbter Urin auf. Welcher Pilz könnte dies ausgelöst haben und wie nennt man diese Symptomatik medizinisch?",
+      "points": 2
+    },
+    {
+      "number": 499,
+      "text": "Was verstehen Sie unter Rhabdomyolyse? Nennen Sie eine Pilzart, die dieses Syndrom auslöst.",
+      "points": 2
+    },
+    {
+      "number": 500,
+      "text": "Nennen Sie drei Pilzarten, die roh giftig und erst in ausreichend gegartem Zustand ungiftig sind.",
+      "points": 3
+    },
+    {
+      "number": 501,
+      "text": "Nennen Sie drei Pilzarten, die besonders hoch radioaktiv belastet sein können.",
+      "points": 3
+    },
+    {
+      "number": 502,
+      "text": "Was ist Mutterkorn (Claviceps purpurea agg.)? Wo kommt es vor? Welches Organ greift der enthaltene Giftstoff an?",
+      "points": 3
+    },
+    {
+      "number": 503,
+      "text": "Sie als PSV werden von jemandem angerufen, der angibt, zwei Stunden zuvor selbstgesammelte Pilze verzehrt zu haben und nun Magen-Darm-Beschwerden zeigt. Beschreiben Sie Ihre Handlungsweise und geben Sie dabei die Reihenfolge der Handlungen an.",
+      "points": 3
+    },
+    {
+      "number": 504,
+      "text": "Nennen Sie vier verschiedene Vergiftungssyndrome durch Pilze und die Arten dazu.",
+      "points": 8
+    },
+    {
+      "number": 505,
+      "text": "Gibt es kontaktgiftige Pilzarten? Wenn ja, nennen Sie ein Beispiel.",
+      "points": 1
+    },
+    {
+      "number": 506,
+      "text": "Was verstehen Sie unter Latenzzeit? Nennen Sie eine Pilzart, bei der diese Tage bis Wochen beträgt.",
+      "points": 2
+    },
+    {
+      "number": 507,
+      "text": "Schließen Brechdurchfälle, die bereits nach einer Stunde einsetzen, eine Amanitin-Vergiftung aus? Begründen Sie ihre Antwort.",
+      "points": 2
+    },
+    {
+      "number": 508,
+      "text": "Was verstehen Sie unter einer unechten Pilzvergiftung? Nennen Sie zwei Beispiele.",
+      "points": 4
+    },
+    {
+      "number": 509,
+      "text": "Was verstehen Sie unter Hämolyse? Nennen Sie zwei Pilzarten, die diese auslösen können.",
+      "points": 3
+    },
+    {
+      "number": 510,
+      "text": "Bei welchem Vergiftungssyndrom färbt sich der Urin violett und durch welchen Pilz wird das hervorgerufen?",
+      "points": 2
+    },
+    {
+      "number": 511,
+      "text": "Welche Vergiftungssymptome können nach dem Verzehr von Risspilzen auftreten? Nennen Sie die dazugehörigen Giftstoffe.",
+      "points": 4
+    },
+    {
+      "number": 512,
+      "text": "Nennen Sie je zwei Speise- und Giftpilze, die zur Gattung der Schleierlinge (Cortinarius) gehören.",
+      "points": 4
+    },
+    {
+      "number": 513,
+      "text": "Nennen Sie eine Pilzart, welche das Paxillus-Syndrom auslöst.",
+      "points": 1
+    },
+    {
+      "number": 514,
+      "text": "Nennen Sie drei Gattungen - außer Kahlköpfen -, die Psilocybin enthalten können.",
+      "points": 3
+    },
+    {
+      "number": 515,
+      "text": "Ein Ratsuchender, der Pilze gegessen hat, meldet sich telefonisch bei Ihnen wegen eines möglichen Pilzvergiftungsfalls. Was raten Sie?",
+      "points": 3
+    },
+    {
+      "number": 516,
+      "text": "Nennen Sie eine Pilzart, die Orellanin enthält. Welches Organ wird durch dieses Gift geschädigt?",
+      "points": 2
+    },
+    {
+      "number": 517,
+      "text": "Nennen Sie eine Pilzart, die Ibotensäure enthält. Welches Organ wird durch dieses Gift beeinträchtigt?",
+      "points": 2
+    },
+    {
+      "number": 518,
+      "text": "Nennen Sie eine Pilzart, die Psilocybin enthält. Welches Organ wird durch dieses Gift beeinträchtigt?",
+      "points": 2
+    },
+    {
+      "number": 519,
+      "text": "Nennen Sie eine Pilzart, die Amanitin enthält. Welches Organ wird durch dieses Gift geschädigt?",
+      "points": 2
+    },
+    {
+      "number": 520,
+      "text": "Nennen Sie eine Pilzart, die Muscarin enthält. Welches Organ wird durch dieses Gift geschädigt, bzw. beeinträchtigt?",
+      "points": 2
+    },
+    {
+      "number": 521,
+      "text": "Nennen Sie eine Pilzart, die Gyromitrin enthält. Welches Organ wird durch dieses Gift geschädigt?",
+      "points": 2
+    },
+    {
+      "number": 522,
+      "text": "Nennen Sie eine Pilzart, die Muscimol und Ibotensäure enthält. Welches Organ wird durch diese Gifte beeinträchtigt?",
+      "points": 2
+    },
+    {
+      "number": 523,
+      "text": "Nennen Sie eine Pilzart, die einen hohen Gehalt an Hämolysin besitzt. Welches Organ wird durch dieses Gift geschädigt?",
+      "points": 2
+    },
+    {
+      "number": 524,
+      "text": "Durch welche in Pilzen enthaltene Giftstoffe wird die menschliche Niere geschädigt?",
+      "points": 2
+    },
+    {
+      "number": 525,
+      "text": "Nennen Sie eine Pilzart, die ein Nervengift enthält. Wie heißt der Giftstoff?",
+      "points": 2
+    },
+    {
+      "number": 526,
+      "text": "Nennen Sie drei Pilzarten, die Magen-Darm-wirksame Toxine enthalten.",
+      "points": 3
+    },
+    {
+      "number": 527,
+      "text": "Nennen Sie eine Pilzart, die Hämolysine enthält. Wie verläuft eine Vergiftung? Wie bezeichnet man dieses Syndrom?",
+      "points": 5
+    },
+    {
+      "number": 528,
+      "text": "Beschreiben Sie das Orellanus-Syndrom. Wie lange beträgt die Latenzzeit?",
+      "points": 4
+    },
+    {
+      "number": 529,
+      "text": "Welche Pilzarten können Vergiftungssymptome auslösen, die bereits unmittelbar beim oder nach dem Herunterschlucken auftreten können. Wie bezeichnet man diese Symptomatik?",
+      "points": 2
+    },
+    {
+      "number": 530,
+      "text": "Unter welchen Bedingungen lösen coprinhaltige Pilze Vergiftungen aus? Nennen Sie zwei Pilzarten, die diesen Stoff enthalten.",
+      "points": 2
+    },
+    {
+      "number": 531,
+      "text": "Welche Voraussetzungen müssen erfüllt sein, damit eine Vergiftung durch den Ohrförmigen Weißseitling (Pleurocybella porrigens) eintritt?",
+      "points": 2
+    },
+    {
+      "number": 532,
+      "text": "Nennen Sie zwei Pilzgattungen, in denen es Arten gibt, die Psilocybin enthalten.",
+      "points": 2
+    },
+    {
+      "number": 533,
+      "text": "Nennen Sie bitte zwei Gattungen, in denen Arten mit toxikologisch relevanten Mengen Muscarin vorkommen.",
+      "points": 2
+    },
+    {
+      "number": 534,
+      "text": "Nennen Sie zwei Pilzarten, die Orellanin enthalten.",
+      "points": 2
+    },
+    {
+      "number": 535,
+      "text": "Nennen Sie zwei Pilzarten, die Ibotensäure enthalten. Welche Symptome ruft sie hervor?",
+      "points": 4
+    },
+    {
+      "number": 536,
+      "text": "Nennen Sie drei Amanitin-haltige Pilzarten aus drei verschiedenen Gattungen.",
+      "points": 3
+    },
+    {
+      "number": 537,
+      "text": "Was sind Hämolysine und in welchen Pilzarten kommen sie vor? Nennen Sie zwei Beispiele.",
+      "points": 3
+    },
+    {
+      "number": 538,
+      "text": "Ordnen Sie den Giftstoffen a) Orellanin, b) Ibotensäure und c) Psilocybin je eine Pilzart zu, die diese beinhaltet und je ein menschliches Organ, das dadurch geschädigt, bzw. beeinträchtigt wird.",
+      "points": 6
+    },
+    {
+      "number": 539,
+      "text": "Ordnen Sie den Giftstoffen a) Amanitin, b) Polyporsäure und c) Muscarin je eine Pilzart zu, die diese beinhaltet und je ein menschliches Organ, das dadurch geschädigt wird.",
+      "points": 6
+    },
+    {
+      "number": 540,
+      "text": "Ordnen Sie den Giftstoffen a) Gyromitrin, b) Muscimol und c) Psilocybin je eine Pilzart zu, die diese beinhaltet und je ein menschliches Organ, das dadurch geschädigt wird.",
+      "points": 6
+    },
+    {
+      "number": 541,
+      "text": "Nennen Sie zwei Schirmlingsarten (Lepiota sp.), welche Amanitin enthalten.",
+      "points": 2
+    },
+    {
+      "number": 542,
+      "text": "Benennen Sie drei Untergattungen der Schleierlinge (Cortinarius).",
+      "points": 3
+    },
+    {
+      "number": 543,
+      "text": "Wie wichtig ist die Fruchtkörperform für die Verwandtschaftsbeziehung (Systematik) der Pilze? Belegen Sie Ihre Antwort mit einem Beispiel.",
+      "points": 2
+    },
+    {
+      "number": 544,
+      "text": "Was sind Bauchpilze? Nennen Sie zwei Beispiele.",
+      "points": 3
+    },
+    {
+      "number": 545,
+      "text": "In welche Ordnung gehören die Kremplinge?",
+      "points": 1
+    },
+    {
+      "number": 546,
+      "text": "Wie setzt sich ein wissenschaftlicher Name zusammen?",
+      "points": 1
+    },
+    {
+      "number": 547,
+      "text": "Welches ist die kleinste taxonomische Einheit?",
+      "points": 1
+    },
+    {
+      "number": 548,
+      "text": "Sind Schleimpilze echte Pilze? Nennen Sie ein Beispiel für einen Schleimpilz.",
+      "points": 2
+    },
+    {
+      "number": 549,
+      "text": "Die Frühjahrs-Lorchel (Gyromitra esculenta agg.) und der Pfifferling (Cantharellus cibarius agg.) gehören systematisch zwei völlig unterschiedlichen Pilzklassen an. Nennen Sie diese und beschreiben Sie kurz ihre grundlegende Unterscheidung.",
+      "points": 6
+    },
+    {
+      "number": 550,
+      "text": "Warum heißen Ascomyceten/Schlauchpilze so? Bitte stellen Sie Ihre Antwort auch als Skizze dar.",
+      "points": 3
+    },
+    {
+      "number": 551,
+      "text": "Warum heißen Basidiomyceten/Ständerpilze so? Bitte stellen Sie Ihre Antwort auch als Skizze dar.",
+      "points": 3
+    },
+    {
+      "number": 552,
+      "text": "Was versteht man unter Taxonomie?",
+      "points": 1
+    },
+    {
+      "number": 553,
+      "text": "Wie lautet der Fachbegriff für Ständerpilze?",
+      "points": 1
+    },
+    {
+      "number": 554,
+      "text": "Wie lautet der Fachbegriff für Schlauchpilze?",
+      "points": 1
+    }
+  ]
+}
