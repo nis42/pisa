@@ -6,7 +6,8 @@
     <application
         android:allowBackup="true"
         android:label="pisa"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true">

@@ -13,6 +13,7 @@ com.pisa.app/
 │   ├── network/                # Shared HttpClient (NetworkModule)
 │   ├── sync/                   # SyncStatus and shared sync primitives
 │   └── util/                   # Small helpers, e.g. suspendRunCatching
+├── navigation/                 # App shell: bottom navigation (TopLevelDestination) + NavHost
 └── feature/
     └── <feature>/
         ├── data/
@@ -25,6 +26,7 @@ com.pisa.app/
         │   ├── repository/     # <Feature>Repository interface
         │   └── usecase/        # One use case per business action
         ├── presentation/       # ViewModel, UiState, Action, Screen composables
+        │   └── navigation/     # @Serializable routes + NavGraphBuilder.<feature>Graph()
         └── di/                 # <Feature>Module (Koin)
 ```
 
@@ -35,6 +37,7 @@ com.pisa.app/
 - A feature must **not** import from another feature's `data/` or `presentation/` packages.
 - If features need to share something, move it to `core/` (infrastructure) or expose it via a `domain/` interface.
 - `core/` must never depend on `feature/` — the only exceptions are the aggregation points `core/di/AppModule.kt` (feature modules) and `core/database/AppDatabase.kt` (feature entities and DAOs).
+- `navigation/` is the app shell and may use every feature's `presentation/navigation/` package (routes, graph builders). Features never navigate to another feature directly; they expose lambdas (e.g. `onOpenQuestion`) and the shell wires them.
 
 ## Layer Responsibilities (within a feature)
 - **Presentation (`presentation/`):** ViewModels, UI State, UI Actions, Screen composables. Exposes a single `StateFlow<UiState>`.

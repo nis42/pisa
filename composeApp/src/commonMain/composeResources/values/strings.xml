@@ -1,7 +1,21 @@
 <resources>
+    <!-- Navigation -->
+    <string name="navigation_questions">Fragen</string>
+    <string name="navigation_more">Mehr</string>
+    <string name="navigation_back">Zurück</string>
+
     <!-- Question list -->
+    <string name="question_list_title">Fragen</string>
     <string name="question_list_empty">Keine Fragen vorhanden</string>
     <string name="question_list_points">%1$d P.</string>
     <string name="question_list_sync_error">Fragen konnten nicht geladen werden: %1$s</string>
     <string name="question_list_retry">Erneut versuchen</string>
+
+    <!-- Question detail -->
+    <string name="question_detail_title">Frage %1$d</string>
+    <string name="question_detail_placeholder">Details zu Frage %1$d folgen.</string>
+
+    <!-- More -->
+    <string name="more_title">Mehr</string>
+    <string name="more_placeholder">Weitere Inhalte folgen.</string>
 </resources>

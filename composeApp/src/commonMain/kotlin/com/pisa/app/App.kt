@@ -5,7 +5,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pisa.app.core.di.PisaKoinApplication
-import com.pisa.app.feature.question.presentation.QuestionListRoute
+import com.pisa.app.navigation.AppNavigation
 import org.koin.compose.KoinApplication
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.plugin.module.dsl.koinConfiguration
@@ -24,7 +24,7 @@ fun App(platformKoinDeclaration: KoinAppDeclaration = {}) {
     KoinApplication(configuration = koinConfiguration<PisaKoinApplication>(platformKoinDeclaration)) {
         MaterialTheme {
             Surface(modifier = Modifier) {
-                QuestionListRoute()
+                AppNavigation()
             }
         }
     }
