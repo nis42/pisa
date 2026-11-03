@@ -1,10 +1,15 @@
 package com.pisa.app.feature.question.di
 
 import com.pisa.app.core.database.AppDatabase
+import com.pisa.app.feature.question.data.local.AnswerDao
 import com.pisa.app.feature.question.data.local.QuestionDao
+import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
+import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
+import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Factory
@@ -25,6 +30,9 @@ class QuestionModule {
     @Single
     fun questionDao(database: AppDatabase): QuestionDao = database.questionDao()
 
+    @Single
+    fun answerDao(database: AppDatabase): AnswerDao = database.answerDao()
+
     // Domain
     @Factory
     fun getQuestionsUseCase(repository: QuestionRepository): GetQuestionsUseCase = GetQuestionsUseCase(repository)
@@ -35,4 +43,14 @@ class QuestionModule {
 
     @Factory
     fun syncQuestionsUseCase(repository: QuestionRepository): SyncQuestionsUseCase = SyncQuestionsUseCase(repository)
+
+    @Factory
+    fun observeQuestionUseCase(repository: QuestionRepository): ObserveQuestionUseCase =
+        ObserveQuestionUseCase(repository)
+
+    @Factory
+    fun observeAnswerUseCase(repository: AnswerRepository): ObserveAnswerUseCase = ObserveAnswerUseCase(repository)
+
+    @Factory
+    fun saveAnswerUseCase(repository: AnswerRepository): SaveAnswerUseCase = SaveAnswerUseCase(repository)
 }

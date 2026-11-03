@@ -23,6 +23,9 @@ class FakeQuestionRepository(
 
     override fun observeQuestions(): Flow<List<Question>> = questions
 
+    override fun observeQuestion(number: Int): Flow<Question?> =
+        questions.map { all -> all.firstOrNull { it.number == number } }
+
     // The static list is complete: without end-of-pagination load states, `asSnapshot()` keeps
     // waiting for further pages and never returns.
     override fun observePagedQuestions(): Flow<PagingData<Question>> =

@@ -20,6 +20,9 @@ class FakeQuestionLocalDataSource(
     override fun observeQuestions(): Flow<List<QuestionDto>> =
         questions.map { dtos -> dtos.sortedBy { it.number } }
 
+    override fun observeQuestion(number: Int): Flow<QuestionDto?> =
+        questions.map { dtos -> dtos.firstOrNull { it.number == number } }
+
     override fun questionsPagingSource(): PagingSource<Int, QuestionDto> =
         questions.value.sortedBy { it.number }.asPagingSourceFactory().invoke()
 

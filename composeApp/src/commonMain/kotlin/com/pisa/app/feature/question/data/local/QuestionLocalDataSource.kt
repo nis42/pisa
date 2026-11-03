@@ -8,6 +8,8 @@ import org.koin.core.annotation.Single
 interface QuestionLocalDataSource {
     fun observeQuestions(): Flow<List<QuestionDto>>
 
+    fun observeQuestion(number: Int): Flow<QuestionDto?>
+
     /** A new paging source over all questions, ordered by number. */
     fun questionsPagingSource(): PagingSource<Int, QuestionDto>
 
@@ -23,6 +25,7 @@ class RoomQuestionLocalDataSource(
     private val dao: QuestionDao,
 ) : QuestionLocalDataSource {
     override fun observeQuestions(): Flow<List<QuestionDto>> = dao.observeAll()
+    override fun observeQuestion(number: Int): Flow<QuestionDto?> = dao.observe(number)
     override fun questionsPagingSource(): PagingSource<Int, QuestionDto> = dao.pagingSource()
     override suspend fun getCatalogVersion(): Int? = dao.getCatalogVersion()
     override suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>) =

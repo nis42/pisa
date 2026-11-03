@@ -36,6 +36,20 @@ class OfflineFirstQuestionRepositoryTest {
     }
 
     @Test
+    fun `observeQuestion emits the question with the number or null`() = runTest {
+        // Given
+        local.questions.value = listOf(QuestionDto(number = 1, text = "Erste Frage", points = 3))
+
+        // When / Then
+        repository.observeQuestion(1).test {
+            assertEquals(Question(number = 1, text = "Erste Frage", points = 3), awaitItem())
+        }
+        repository.observeQuestion(2).test {
+            assertEquals(null, awaitItem())
+        }
+    }
+
+    @Test
     fun `observeQuestions re-emits when local data changes`() = runTest {
         repository.observeQuestions().test {
             assertEquals(emptyList(), awaitItem())

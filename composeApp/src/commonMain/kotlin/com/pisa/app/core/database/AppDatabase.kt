@@ -7,6 +7,8 @@ import androidx.room3.DeleteTable
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.migration.AutoMigrationSpec
+import com.pisa.app.feature.question.data.local.AnswerDao
+import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.QuestionCatalogDto
 import com.pisa.app.feature.question.data.local.QuestionDao
 import com.pisa.app.feature.question.data.local.QuestionDto
@@ -18,15 +20,18 @@ import com.pisa.app.feature.question.data.local.QuestionDto
  * allowed to reference feature types: register each feature's entities and DAO here.
  */
 @Database(
-    entities = [QuestionDto::class, QuestionCatalogDto::class],
-    version = 2,
+    entities = [QuestionDto::class, QuestionCatalogDto::class, AnswerDto::class],
+    version = 3,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
+        // 2 → 3: new `answer` table.
+        AutoMigration(from = 2, to = 3),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
+    abstract fun answerDao(): AnswerDao
 
     /** 1 → 2: the greeting feature was replaced by questions (`question`, `question_catalog`). */
     @DeleteTable(tableName = "greeting")

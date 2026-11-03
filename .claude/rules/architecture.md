@@ -10,6 +10,7 @@ com.pisa.app/
 │   ├── config/                 # AppConfig (BuildKonfig values) + ConfigModule
 │   ├── database/               # AppDatabase (Room) + DatabaseModule
 │   ├── di/                     # AppModule aggregate, PisaKoinApplication, expect PlatformModule
+│   ├── navigation/             # LeaveGuard: lets a screen hold back navigation from the app shell
 │   ├── network/                # Shared HttpClient (NetworkModule)
 │   ├── sync/                   # SyncStatus and shared sync primitives
 │   └── util/                   # Small helpers, e.g. suspendRunCatching

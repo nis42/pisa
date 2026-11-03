@@ -9,7 +9,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -19,6 +19,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.feature.more.presentation.navigation.moreScreen
 import com.pisa.app.feature.question.presentation.navigation.QuestionGraphRoute
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionDetail
@@ -35,6 +36,7 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
+    val leaveGuard = remember { LeaveGuard() }
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
 
     Scaffold(
@@ -42,7 +44,9 @@ fun AppNavigation(
         bottomBar = {
             AppNavigationBar(
                 currentDestination = currentDestination,
-                onSelect = navController::navigateToTopLevelDestination,
+                onSelect = { destination ->
+                    leaveGuard.leave { navController.navigateToTopLevelDestination(destination) }
+                },
             )
         },
         // Screens handle the status bar themselves; only the bottom bar's space is passed down.
@@ -56,6 +60,7 @@ fun AppNavigation(
             questionGraph(
                 onOpenQuestion = navController::navigateToQuestionDetail,
                 onNavigateUp = navController::navigateUp,
+                leaveGuard = leaveGuard,
             )
             moreScreen()
         }

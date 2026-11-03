@@ -28,6 +28,9 @@ class OfflineFirstQuestionRepository(
     override fun observeQuestions(): Flow<List<Question>> =
         local.observeQuestions().map { dtos -> dtos.map { it.toEntity() } }
 
+    override fun observeQuestion(number: Int): Flow<Question?> =
+        local.observeQuestion(number).map { it?.toEntity() }
+
     override fun observePagedQuestions(): Flow<PagingData<Question>> =
         Pager(PagingConfig(pageSize = PAGE_SIZE)) { local.questionsPagingSource() }
             .flow

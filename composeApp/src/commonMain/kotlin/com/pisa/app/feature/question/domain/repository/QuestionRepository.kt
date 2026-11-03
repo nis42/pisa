@@ -9,6 +9,9 @@ interface QuestionRepository {
     /** Emits all locally stored questions, ordered by number. */
     fun observeQuestions(): Flow<List<Question>>
 
+    /** Emits the question with [number], or `null` if there is no such question. */
+    fun observeQuestion(number: Int): Flow<Question?>
+
     /** Emits locally stored questions ordered by number, loaded page by page. */
     fun observePagedQuestions(): Flow<PagingData<Question>>
 
