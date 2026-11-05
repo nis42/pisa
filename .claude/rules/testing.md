@@ -4,7 +4,7 @@
 - Framework: `kotlin.test`, Kotest Assertions (optional)
 - Concurrency: `kotlinx-coroutines-test` (`runTest`, `StandardTestDispatcher`)
 - Flow Testing: `app.cash.turbine:turbine`
-- Mocking: `io.mockk:mockk` (Android unit tests) or fake implementations for pure KMP.
+- Mocking: fake implementations (KMP). MockK isn't set up; add it to the `androidHostTest` source set only when an Android-only test needs it.
 
 ## Rules & Structure
 1. Every Use Case and ViewModel must have automated test coverage.

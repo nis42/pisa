@@ -2,9 +2,9 @@
 Production-grade Kotlin Multiplatform (KMP) app targeting Android and iOS.
 
 # Essential Commands
-- Android Build: `./gradlew assembleDebug`
+- Android Build: `./gradlew :androidApp:assembleDebug`
 - Desktop Run: `./gradlew :composeApp:run` | Hot Reload: `./gradlew :composeApp:hotRunDesktop --auto` | Desktop Package: `./gradlew :composeApp:packageDistributionForCurrentOS`
-- Run All Unit Tests: `./gradlew :composeApp:allTests :composeApp:testDebugUnitTest`
+- Run All Unit Tests: `./gradlew :composeApp:allTests :composeApp:testAndroidHostTest`
 - Run Specific Test: `./gradlew :composeApp:desktopTest --tests "<FullClassName>"`
 - Lint Check: `./gradlew lintDebug`
 
@@ -13,7 +13,7 @@ Production-grade Kotlin Multiplatform (KMP) app targeting Android and iOS.
 - UI: Jetpack Compose (Android) & Compose Multiplatform (iOS)
 - Architecture: Unidirectional Data Flow (MVI) + Clean Architecture
 - DI: Koin Annotations (Koin Compiler Plugin) | Persistence: Room 3 KMP (offline-first) | Network: Ktor Client
-- Toolchain: Kotlin 2.4.20, KSP 2.3.7, AGP 8.10.1, Gradle 8.14.3. Gradle needs JDK 17/21 (not 25).
+- Toolchain: Kotlin 2.4.21, KSP 2.3.13, AGP 9.5.1, Gradle 9.8.2. Gradle needs JDK 17/21 (not 25).
 
 # Domain-Specific Guidelines (READ BEFORE CODING)
 Before implementing or modifying code, you MUST inspect the corresponding guide:
@@ -32,6 +32,6 @@ Before implementing or modifying code, you MUST inspect the corresponding guide:
 - Whenever you create a new source file (Kotlin, Gradle/KTS, resources, Room schemas, web worker files, rules), immediately stage it with `git add <path>`.
 - Stage only files you created. Never use `git add -A` / `git add .`, and never stage build output or gitignored files (e.g. `local.properties`, `build/`).
 - Staging is not committing: only commit when explicitly asked.
-- Before every commit, run all unit tests (`./gradlew :composeApp:allTests :composeApp:testDebugUnitTest`).
+- Before every commit, run all unit tests (`./gradlew :composeApp:allTests :composeApp:testAndroidHostTest`).
   - All green: commit.
   - Any failure: do NOT commit. Report the failing tests with their output and fix them (or ask) first.

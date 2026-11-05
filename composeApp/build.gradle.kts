@@ -9,7 +9,9 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeHotReload)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
+    // The Android KMP library plugin doesn't lint androidMain/commonMain by itself.
+    alias(libs.plugins.androidLint)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.ksp)
@@ -23,11 +25,22 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    // ---------- Android ----------
-    androidTarget {
+    // ---------- Android (shared code only; the app itself is the :androidApp module) ----------
+    android {
+        namespace = "com.pisa.app.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
+
+        // Lets the Compose resources (Res) reach the app; they end up as assets/composeResources/ in the APK.
+        androidResources {
+            enable = true
+        }
+
+        withHostTestBuilder {}
     }
 
     // ---------- iOS ----------
@@ -64,7 +77,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Compose Multiplatform
-            implementation(libs.compose.runtime)
+            // api: App() and the Koin setup it takes are the entry points :androidApp builds on.
+            api(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
@@ -83,7 +97,7 @@ kotlin {
             implementation(libs.ktor.client.logging)
 
             // Koin
-            implementation(libs.koin.core)
+            api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.koin.annotations)
@@ -113,18 +127,9 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.sqlite.bundled)
-        }
-
-        // androidUnitTest runs on the JVM -> MockK is usable here (not in commonTest).
-        getByName("androidUnitTest") {
-            dependencies {
-                implementation(libs.mockk)
-                implementation(libs.kotlinx.coroutines.test)
-            }
         }
 
         iosMain.dependencies {
@@ -194,30 +199,6 @@ buildkonfig {
     }
 }
 
-android {
-    namespace = "com.pisa.app"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        applicationId = "com.pisa.app"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
-    }
-
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-}
-
 compose.desktop {
     application {
         mainClass = "com.pisa.app.MainKt"
@@ -235,6 +216,6 @@ dependencies {
     listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64", "kspDesktop", "kspWasmJs")
         .forEach { add(it, libs.room.compiler) }
 
-    // Compose tooling (Preview/Inspector) is Android-only and debug-only.
-    debugImplementation(libs.compose.ui.tooling)
+    // Renders @Preview of the shared UI in Android Studio; the library plugin has no debug variant.
+    "androidRuntimeClasspath"(libs.compose.ui.tooling)
 }
