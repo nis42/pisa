@@ -1,9 +1,8 @@
 package com.pisa.app
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import com.pisa.app.core.designsystem.component.GlassBackground
+import com.pisa.app.core.designsystem.theme.PisaTheme
 import com.pisa.app.core.di.PisaKoinApplication
 import com.pisa.app.navigation.AppNavigation
 import org.koin.compose.KoinApplication
@@ -22,8 +21,8 @@ import org.koin.plugin.module.dsl.koinConfiguration
 @Composable
 fun App(platformKoinDeclaration: KoinAppDeclaration = {}) {
     KoinApplication(configuration = koinConfiguration<PisaKoinApplication>(platformKoinDeclaration)) {
-        MaterialTheme {
-            Surface(modifier = Modifier) {
+        PisaTheme {
+            GlassBackground {
                 AppNavigation()
             }
         }

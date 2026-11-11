@@ -84,6 +84,9 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.richEditor.compose)
+            implementation(libs.haze)
+            implementation(libs.haze.blur)
+            implementation(libs.haze.glass)
             implementation(libs.compose.ui.tooling.preview)
 
             // Coroutines / Serialization

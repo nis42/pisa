@@ -6,11 +6,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
+import com.pisa.app.core.designsystem.component.glass
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -41,6 +47,8 @@ fun AppNavigation(
 
     Scaffold(
         modifier = modifier,
+        // The glass background from App() shows through every screen.
+        containerColor = Color.Transparent,
         bottomBar = {
             AppNavigationBar(
                 currentDestination = currentDestination,
@@ -72,13 +80,20 @@ private fun AppNavigationBar(
     currentDestination: NavDestination?,
     onSelect: (TopLevelDestination) -> Unit,
 ) {
-    NavigationBar {
+    val itemColors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer)
+    NavigationBar(
+        // Edge-to-edge glass bar, so no rounded corners.
+        modifier = Modifier.glass(RectangleShape),
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
+    ) {
         TopLevelDestination.entries.forEach { destination ->
             NavigationBarItem(
                 selected = currentDestination.isInTab(destination),
                 onClick = { onSelect(destination) },
                 icon = { Icon(painter = painterResource(destination.icon), contentDescription = null) },
                 label = { Text(stringResource(destination.label)) },
+                colors = itemColors,
             )
         }
     }

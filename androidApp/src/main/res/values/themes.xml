@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark window matching the glass backdrop (GlassColors.background), so launch shows no white frame. -->
+    <color name="pisa_backdrop">#FF070906</color>
+
+    <style name="Theme.Pisa" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pisa_backdrop</item>
+    </style>
+</resources>
