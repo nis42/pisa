@@ -10,6 +10,7 @@ import com.pisa.app.feature.question.data.local.QuestionLocalDataSource
 import com.pisa.app.feature.question.data.mapper.toDto
 import com.pisa.app.feature.question.data.mapper.toEntity
 import com.pisa.app.feature.question.domain.entity.Question
+import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,8 +32,8 @@ class OfflineFirstQuestionRepository(
     override fun observeQuestion(number: Int): Flow<Question?> =
         local.observeQuestion(number).map { it?.toEntity() }
 
-    override fun observePagedQuestions(): Flow<PagingData<Question>> =
-        Pager(PagingConfig(pageSize = PAGE_SIZE)) { local.questionsPagingSource() }
+    override fun observePagedQuestions(query: QuestionSearchQuery): Flow<PagingData<Question>> =
+        Pager(PagingConfig(pageSize = PAGE_SIZE)) { local.questionsPagingSource(query.trimmed) }
             .flow
             .map { page -> page.map { it.toEntity() } }
 

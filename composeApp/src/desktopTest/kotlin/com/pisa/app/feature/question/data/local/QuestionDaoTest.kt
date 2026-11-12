@@ -64,18 +64,62 @@ class QuestionDaoTest {
     }
 
     @Test
-    fun `pagingSource loads the first page ordered by number`() = runTest {
+    fun `pagingSource with an empty pattern loads the first page ordered by number`() = runTest {
         // Given
         dao.upsert((3 downTo 1).map { QuestionDto(number = it, text = "Frage $it", points = it) })
 
         // When
-        val page = dao.pagingSource().load(
-            PagingSource.LoadParams.Refresh(key = null, loadSize = 2, placeholdersEnabled = false),
-        )
+        val numbers = dao.pagingSource("").loadNumbers(loadSize = 2)
 
         // Then
+        assertEquals(listOf(1, 2), numbers)
+    }
+
+    @Test
+    fun `search matches the number or the text ignoring case including umlauts`() = runTest {
+        // Given
+        dao.upsert(
+            listOf(
+                QuestionDto(number = 7, text = "Änderung der Hüllreste", points = 1),
+                QuestionDto(number = 12, text = "Myzel", points = 2),
+                QuestionDto(number = 120, text = "Sporen", points = 3),
+            ),
+        )
+
+        // When / Then
+        assertEquals(listOf(7), search("änderung"))
+        assertEquals(listOf(7), search("HÜLL"))
+        assertEquals(listOf(12, 120), search("12"))
+        assertEquals(listOf(12), search("  myzel  "))
+        assertEquals(listOf(7, 12, 120), search("   "))
+    }
+
+    @Test
+    fun `search matches like wildcards literally`() = runTest {
+        // Given
+        dao.upsert(
+            listOf(
+                QuestionDto(number = 1, text = "Zu 50% essbar", points = 1),
+                QuestionDto(number = 2, text = "snake_case", points = 1),
+                QuestionDto(number = 3, text = "Pfad c:\\pilze", points = 1),
+                QuestionDto(number = 4, text = "Anderes", points = 1),
+            ),
+        )
+
+        // When / Then
+        assertEquals(listOf(1), search("%"))
+        assertEquals(listOf(2), search("_"))
+        assertEquals(listOf(3), search("\\"))
+    }
+
+    /** Searches through the real data source, so its escaping is exercised together with the DAO SQL. */
+    private suspend fun search(query: String): List<Int> =
+        RoomQuestionLocalDataSource(dao).questionsPagingSource(query).loadNumbers(loadSize = 50)
+
+    private suspend fun PagingSource<Int, QuestionDto>.loadNumbers(loadSize: Int): List<Int> {
+        val page = load(PagingSource.LoadParams.Refresh(key = null, loadSize = loadSize, placeholdersEnabled = false))
         assertIs<PagingSource.LoadResult.Page<Int, QuestionDto>>(page)
-        assertEquals(listOf(1, 2), page.data.map { it.number })
+        return page.data.map { it.number }
     }
 
     @Test

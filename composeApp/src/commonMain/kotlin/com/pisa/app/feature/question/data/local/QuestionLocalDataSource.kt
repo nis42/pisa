@@ -10,8 +10,12 @@ interface QuestionLocalDataSource {
 
     fun observeQuestion(number: Int): Flow<QuestionDto?>
 
-    /** A new paging source over all questions, ordered by number. */
-    fun questionsPagingSource(): PagingSource<Int, QuestionDto>
+    /**
+     * A new paging source over the questions whose number or text contains [query], ordered by number.
+     * [query] is trimmed and matched literally and case-insensitively (umlauts included); a blank
+     * [query] matches all questions.
+     */
+    fun questionsPagingSource(query: String = ""): PagingSource<Int, QuestionDto>
 
     /** Version of the imported question catalog, or `null` if none was imported yet. */
     suspend fun getCatalogVersion(): Int?
@@ -26,7 +30,7 @@ class RoomQuestionLocalDataSource(
 ) : QuestionLocalDataSource {
     override fun observeQuestions(): Flow<List<QuestionDto>> = dao.observeAll()
     override fun observeQuestion(number: Int): Flow<QuestionDto?> = dao.observe(number)
-    override fun questionsPagingSource(): PagingSource<Int, QuestionDto> = dao.pagingSource()
+    override fun questionsPagingSource(query: String): PagingSource<Int, QuestionDto> = dao.pagingSource(query.toSearchPattern())
     override suspend fun getCatalogVersion(): Int? = dao.getCatalogVersion()
     override suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>) =
         dao.replaceCatalog(version, questions)

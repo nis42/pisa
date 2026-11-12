@@ -16,9 +16,20 @@ abstract class QuestionDao {
     @Query("SELECT * FROM question ORDER BY number")
     abstract fun observeAll(): Flow<List<QuestionDto>>
 
-    /** Pages over all questions by number; Room invalidates it whenever the table changes. */
-    @Query("SELECT * FROM question ORDER BY number")
-    abstract fun pagingSource(): PagingSource<Int, QuestionDto>
+    /**
+     * Pages over the questions whose number or [QuestionDto.searchText] contains [pattern], ordered by
+     * number; an empty [pattern] matches all. [pattern] must come from [toSearchPattern] (case-folded,
+     * wildcards escaped with [LIKE_ESCAPE]). Room invalidates the source whenever the table changes.
+     */
+    @Query(
+        """
+        SELECT * FROM question
+        WHERE CAST(number AS TEXT) LIKE '%' || :pattern || '%' ESCAPE '\'
+           OR searchText LIKE '%' || :pattern || '%' ESCAPE '\'
+        ORDER BY number
+        """,
+    )
+    abstract fun pagingSource(pattern: String): PagingSource<Int, QuestionDto>
 
     @Query("SELECT * FROM question WHERE number = :number")
     abstract fun observe(number: Int): Flow<QuestionDto?>

@@ -10,6 +10,11 @@
     <string name="question_list_points">%1$d P.</string>
     <string name="question_list_sync_error">Fragen konnten nicht geladen werden: %1$s</string>
     <string name="question_list_retry">Erneut versuchen</string>
+    <string name="question_list_search_hint">Text oder Nummer suchen...</string>
+    <string name="question_list_search_clear">Suche löschen</string>
+    <string name="question_list_search_close">Suche schließen</string>
+    <string name="question_list_search_action">Suchen</string>
+    <string name="question_list_search_no_results">Keine Treffer für „%1$s“</string>
 
     <!-- Question detail -->
     <string name="question_detail_title">Frage %1$d</string>

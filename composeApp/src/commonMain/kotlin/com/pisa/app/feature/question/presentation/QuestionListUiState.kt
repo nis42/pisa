@@ -10,4 +10,6 @@ package com.pisa.app.feature.question.presentation
 data class QuestionListUiState(
     val isSyncing: Boolean = false,
     val syncError: String? = null,
+    val searchQuery: String = "",
+    val isSearchActive: Boolean = false,
 )

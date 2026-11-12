@@ -6,6 +6,7 @@ import com.pisa.app.feature.question.data.bundled.QuestionCatalogJson
 import com.pisa.app.feature.question.data.bundled.QuestionJson
 import com.pisa.app.feature.question.data.local.QuestionDto
 import com.pisa.app.feature.question.domain.entity.Question
+import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.fake.FakeQuestionBundledDataSource
 import com.pisa.app.feature.question.fake.FakeQuestionLocalDataSource
 import kotlinx.coroutines.test.runTest
@@ -81,6 +82,22 @@ class OfflineFirstQuestionRepositoryTest {
             ),
             snapshot,
         )
+    }
+
+    @Test
+    fun `observePagedQuestions passes the trimmed search query to the local source`() = runTest {
+        // Given
+        local.questions.value = listOf(
+            QuestionDto(number = 12, text = "Zwölfte Frage", points = 2),
+            QuestionDto(number = 3, text = "Dritte Frage", points = 1),
+        )
+
+        // When
+        val snapshot = repository.observePagedQuestions(QuestionSearchQuery(" 12 ")).asSnapshot()
+
+        // Then
+        assertEquals(listOf("12"), local.pagingQueries)
+        assertEquals(listOf(Question(number = 12, text = "Zwölfte Frage", points = 2)), snapshot)
     }
 
     @Test

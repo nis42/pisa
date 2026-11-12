@@ -7,6 +7,8 @@ import androidx.room3.DeleteTable
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import com.pisa.app.feature.question.data.local.AnswerDao
 import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.QuestionCatalogDto
@@ -21,11 +23,12 @@ import com.pisa.app.feature.question.data.local.QuestionDto
  */
 @Database(
     entities = [QuestionDto::class, QuestionCatalogDto::class, AnswerDto::class],
-    version = 3,
+    version = 4,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
         // 2 → 3: new `answer` table.
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4, spec = AppDatabase.Migration3To4::class),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -36,6 +39,17 @@ abstract class AppDatabase : RoomDatabase() {
     /** 1 → 2: the greeting feature was replaced by questions (`question`, `question_catalog`). */
     @DeleteTable(tableName = "greeting")
     class Migration1To2 : AutoMigrationSpec
+
+    /**
+     * 3 → 4: new `question.searchText` column (case-folded text for search). Existing rows get `''`,
+     * so the recorded catalog version is cleared and the next sync re-imports the catalog, which fills
+     * the column. Questions are updated in place, so answers referencing them survive.
+     */
+    class Migration3To4 : AutoMigrationSpec {
+        override suspend fun onPostMigrate(connection: SQLiteConnection) {
+            connection.execSQL("DELETE FROM question_catalog")
+        }
+    }
 
     companion object {
         const val FILE_NAME: String = "pisa.db"

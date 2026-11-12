@@ -4,6 +4,7 @@ import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import com.pisa.app.feature.question.domain.entity.Question
+import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,9 @@ class FakeQuestionRepository(
     var syncCalls: Int = 0
         private set
 
+    /** Queries passed to [observePagedQuestions], in call order. */
+    val pagedQueries: MutableList<QuestionSearchQuery> = mutableListOf()
+
     /** When set, [sync] suspends until it completes, so tests can observe the in-flight state. */
     var syncGate: CompletableDeferred<Unit>? = null
 
@@ -28,8 +32,21 @@ class FakeQuestionRepository(
 
     // The static list is complete: without end-of-pagination load states, `asSnapshot()` keeps
     // waiting for further pages and never returns.
-    override fun observePagedQuestions(): Flow<PagingData<Question>> =
-        questions.map { PagingData.from(it, sourceLoadStates = FULLY_LOADED) }
+    override fun observePagedQuestions(query: QuestionSearchQuery): Flow<PagingData<Question>> {
+        pagedQueries += query
+        return questions.map { all ->
+            val filtered = if (query.isBlank) {
+                all
+            } else {
+                val trimmed = query.trimmed
+                all.filter {
+                    it.number.toString().contains(trimmed, ignoreCase = true) ||
+                        it.text.contains(trimmed, ignoreCase = true)
+                }
+            }
+            PagingData.from(filtered, sourceLoadStates = FULLY_LOADED)
+        }
+    }
 
     override suspend fun sync(): Result<Unit> {
         syncCalls++
