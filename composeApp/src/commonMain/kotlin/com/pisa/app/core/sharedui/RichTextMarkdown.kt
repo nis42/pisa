@@ -1,4 +1,4 @@
-package com.pisa.app.feature.question.presentation
+package com.pisa.app.core.sharedui
 
 import androidx.compose.ui.text.TextRange
 import com.mohamedrejeb.richeditor.model.RichTextState
@@ -11,7 +11,7 @@ private const val PLACEHOLDER_START = '\uE000'
 
 private val ESCAPE_SEQUENCE = Regex("""\\([\\*_~`<>\[\]#+$])""")
 
-/** Empty lines at the end of an answer; the editor exports them, but they don't survive parsing. */
+/** Empty lines at the end of the text; the editor exports them, but they don't survive parsing. */
 private val TRAILING_BLANKS = Regex("""(\s|<br>)+$""")
 
 private fun Char.toPlaceholder(): Char = PLACEHOLDER_START + ESCAPED_CHARS.indexOf(this)
@@ -31,7 +31,7 @@ private fun RichTextState.replaceChars(shouldReplace: (Char) -> Boolean, replace
  * Shows the stored [markdown] in the editor. The editor's parser ignores backslash escapes, so
  * escaped characters pass through it as placeholders and are restored afterwards.
  */
-fun RichTextState.setAnswerMarkdown(markdown: String) {
+fun RichTextState.setMarkdownText(markdown: String) {
     setMarkdown(ESCAPE_SEQUENCE.replace(markdown) { it.groupValues[1].single().toPlaceholder().toString() })
     val initialSelection = selection
     replaceChars(Char::isPlaceholder) { ESCAPED_CHARS[it - PLACEHOLDER_START] }
@@ -44,7 +44,7 @@ fun RichTextState.setAnswerMarkdown(markdown: String) {
  * Exports the text as stored: formatting as Markdown, and characters that were typed as plain text
  * escaped with a backslash, so they don't become formatting when loaded again.
  */
-fun RichTextState.toAnswerMarkdown(): String {
+fun RichTextState.toMarkdownText(): String {
     val escapable = copy()
     escapable.replaceChars({ it in ESCAPED_CHARS }, Char::toPlaceholder)
     return escapable.toMarkdown().replace(TRAILING_BLANKS, "").map { char ->
@@ -53,9 +53,9 @@ fun RichTextState.toAnswerMarkdown(): String {
 }
 
 /**
- * Answers are stored as Markdown (bold, italic, bullet and numbered lists) and edited WYSIWYG with
+ * Text is stored as Markdown (bold, italic, bullet and numbered lists) and edited WYSIWYG with
  * [RichTextState]. Loading and re-exporting can change insignificant details (e.g. `_x_` → `*x*`, or
- * spaces at the end of a line), so answers are saved and compared in this normalized form.
+ * spaces at the end of a line), so text is saved and compared in this normalized form.
  */
-fun normalizeAnswerMarkdown(markdown: String): String =
-    RichTextState().apply { setAnswerMarkdown(markdown) }.toAnswerMarkdown()
+fun normalizeMarkdownText(markdown: String): String =
+    RichTextState().apply { setMarkdownText(markdown) }.toMarkdownText()

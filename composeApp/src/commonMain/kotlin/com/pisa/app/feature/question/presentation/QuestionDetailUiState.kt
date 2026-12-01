@@ -1,5 +1,7 @@
 package com.pisa.app.feature.question.presentation
 
+import com.pisa.app.core.sharedui.normalizeMarkdownText
+
 /**
  * Immutable UI state exposed by [QuestionDetailViewModel].
  *
@@ -24,5 +26,5 @@ data class QuestionDetailUiState(
 
     /** Whether [draftMarkdown] differs from the saved answer. Unknown, so false, until that is loaded. */
     fun hasUnsavedChanges(draftMarkdown: String): Boolean =
-        !isLoading && normalizeAnswerMarkdown(draftMarkdown) != normalizeAnswerMarkdown(answer)
+        !isLoading && normalizeMarkdownText(draftMarkdown) != normalizeMarkdownText(answer)
 }

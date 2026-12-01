@@ -1,12 +1,15 @@
 package com.pisa.app.navigation
 
+import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
 import com.pisa.app.feature.more.presentation.navigation.MoreRoute
-import com.pisa.app.feature.question.presentation.navigation.QuestionGraphRoute
+import com.pisa.app.feature.learn.presentation.navigation.LearnGraphRoute
 import com.pisa.app.resources.Res
-import com.pisa.app.resources.ic_list
+import com.pisa.app.resources.ic_home
 import com.pisa.app.resources.ic_more_horiz
+import com.pisa.app.resources.ic_school
+import com.pisa.app.resources.navigation_dashboard
+import com.pisa.app.resources.navigation_learn
 import com.pisa.app.resources.navigation_more
-import com.pisa.app.resources.navigation_questions
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
@@ -16,6 +19,7 @@ enum class TopLevelDestination(
     val label: StringResource,
     val icon: DrawableResource,
 ) {
-    QUESTIONS(route = QuestionGraphRoute, label = Res.string.navigation_questions, icon = Res.drawable.ic_list),
+    DASHBOARD(route = DashboardRoute, label = Res.string.navigation_dashboard, icon = Res.drawable.ic_home),
+    LEARN(route = LearnGraphRoute, label = Res.string.navigation_learn, icon = Res.drawable.ic_school),
     MORE(route = MoreRoute, label = Res.string.navigation_more, icon = Res.drawable.ic_more_horiz),
 }

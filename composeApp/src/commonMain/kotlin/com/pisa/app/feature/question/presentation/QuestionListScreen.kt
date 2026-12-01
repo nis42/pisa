@@ -57,6 +57,7 @@ import com.pisa.app.resources.Res
 import com.pisa.app.resources.ic_arrow_back
 import com.pisa.app.resources.ic_close
 import com.pisa.app.resources.ic_search
+import com.pisa.app.resources.navigation_back
 import com.pisa.app.resources.question_list_empty
 import com.pisa.app.resources.question_list_points
 import com.pisa.app.resources.question_list_retry
@@ -75,10 +76,12 @@ import org.koin.compose.viewmodel.koinViewModel
  * Screen entry point: the only composable that knows the ViewModel.
  *
  * @param onOpenQuestion navigates to the detail of the question with the given number.
+ * @param onNavigateUp leaves the list again.
  */
 @Composable
 fun QuestionListRoot(
     onOpenQuestion: (number: Int) -> Unit,
+    onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: QuestionListViewModel = koinViewModel(),
 ) {
@@ -90,6 +93,7 @@ fun QuestionListRoot(
         questions = questions,
         onAction = viewModel::onAction,
         onOpenQuestion = onOpenQuestion,
+        onNavigateUp = onNavigateUp,
         modifier = modifier,
     )
 }
@@ -105,6 +109,7 @@ fun QuestionListScreen(
     questions: LazyPagingItems<QuestionUiModel>,
     onAction: (QuestionListAction) -> Unit,
     onOpenQuestion: (number: Int) -> Unit,
+    onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isEmpty = questions.itemCount == 0
@@ -122,7 +127,7 @@ fun QuestionListScreen(
         modifier = modifier,
         containerColor = Color.Transparent,
         topBar = {
-            QuestionListTopBar(state = state, onAction = onAction)
+            QuestionListTopBar(state = state, onAction = onAction, onNavigateUp = onNavigateUp)
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
@@ -154,6 +159,7 @@ fun QuestionListScreen(
 private fun QuestionListTopBar(
     state: QuestionListUiState,
     onAction: (QuestionListAction) -> Unit,
+    onNavigateUp: () -> Unit,
 ) {
     if (state.isSearchActive) {
         // The field owns its text so every keystroke shows up synchronously; the asynchronously
@@ -213,6 +219,14 @@ private fun QuestionListTopBar(
     } else {
         TopAppBar(
             title = { Text(stringResource(Res.string.question_list_title)) },
+            navigationIcon = {
+                IconButton(onClick = onNavigateUp) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_arrow_back),
+                        contentDescription = stringResource(Res.string.navigation_back),
+                    )
+                }
+            },
             actions = {
                 IconButton(onClick = { onAction(QuestionListAction.SetSearchActive(true)) }) {
                     Icon(

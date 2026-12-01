@@ -9,7 +9,7 @@ import com.pisa.app.feature.question.presentation.QuestionDetailRoot
 import com.pisa.app.feature.question.presentation.QuestionListRoot
 import kotlinx.serialization.Serializable
 
-/** Nested graph of the questions tab: list → detail. */
+/** Nested graph of the questions: list → detail. */
 @Serializable
 data object QuestionGraphRoute
 
@@ -20,15 +20,19 @@ data object QuestionListRoute
 @Serializable
 data class QuestionDetailRoute(val number: Int)
 
+fun NavController.navigateToQuestionList() {
+    navigate(QuestionGraphRoute)
+}
+
 fun NavController.navigateToQuestionDetail(number: Int) {
     navigate(QuestionDetailRoute(number))
 }
 
 /**
- * Adds the questions tab to the app's nav graph.
+ * Adds the questions (list and detail) to the app's nav graph.
  *
  * @param onOpenQuestion opens the detail of a question, e.g. [navigateToQuestionDetail].
- * @param onNavigateUp leaves the detail again, e.g. [NavController.navigateUp].
+ * @param onNavigateUp leaves the list or the detail again, e.g. [NavController.navigateUp].
  * @param leaveGuard is what the app shell asks before it navigates away from the detail.
  */
 fun NavGraphBuilder.questionGraph(
@@ -38,7 +42,7 @@ fun NavGraphBuilder.questionGraph(
 ) {
     navigation<QuestionGraphRoute>(startDestination = QuestionListRoute) {
         composable<QuestionListRoute> {
-            QuestionListRoot(onOpenQuestion = onOpenQuestion)
+            QuestionListRoot(onOpenQuestion = onOpenQuestion, onNavigateUp = onNavigateUp)
         }
         // QuestionDetailViewModel reads the route (the question number) from its SavedStateHandle.
         composable<QuestionDetailRoute> {

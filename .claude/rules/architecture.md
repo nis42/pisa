@@ -12,6 +12,7 @@ com.pisa.app/
 │   ├── di/                     # AppModule aggregate, PisaKoinApplication, expect PlatformModule
 │   ├── navigation/             # LeaveGuard: lets a screen hold back navigation from the app shell
 │   ├── network/                # Shared HttpClient (NetworkModule)
+│   ├── sharedui/               # UI components used by several features (e.g. Markdown text, editor toolbar); no feature logic
 │   ├── sync/                   # SyncStatus and shared sync primitives
 │   └── util/                   # Small helpers, e.g. suspendRunCatching
 ├── navigation/                 # App shell: bottom navigation (TopLevelDestination) + NavHost
@@ -36,7 +37,7 @@ com.pisa.app/
 
 ## Feature Boundaries
 - A feature must **not** import from another feature's `data/` or `presentation/` packages.
-- If features need to share something, move it to `core/` (infrastructure) or expose it via a `domain/` interface.
+- If features need to share something, move it to `core/` (infrastructure, or `core/sharedui/` for UI components) or expose it via a `domain/` interface.
 - `core/` must never depend on `feature/` — the only exceptions are the aggregation points `core/di/AppModule.kt` (feature modules) and `core/database/AppDatabase.kt` (feature entities and DAOs).
 - `navigation/` is the app shell and may use every feature's `presentation/navigation/` package (routes, graph builders). Features never navigate to another feature directly; they expose lambdas (e.g. `onOpenQuestion`) and the shell wires them.
 

@@ -26,10 +26,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pisa.app.core.navigation.LeaveGuard
+import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
+import com.pisa.app.feature.dashboard.presentation.navigation.dashboardScreen
+import com.pisa.app.feature.learn.presentation.navigation.learnGraph
 import com.pisa.app.feature.more.presentation.navigation.moreScreen
-import com.pisa.app.feature.question.presentation.navigation.QuestionGraphRoute
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionDetail
+import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionList
 import com.pisa.app.feature.question.presentation.navigation.questionGraph
+import com.pisa.app.feature.quiz.presentation.navigation.navigateToQuiz
+import com.pisa.app.feature.quiz.presentation.navigation.quizScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,14 +67,22 @@ fun AppNavigation(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = QuestionGraphRoute,
+            startDestination = DashboardRoute,
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
-            questionGraph(
-                onOpenQuestion = navController::navigateToQuestionDetail,
-                onNavigateUp = navController::navigateUp,
-                leaveGuard = leaveGuard,
-            )
+            // There is no quiz feature yet; wire its route here once it exists.
+            dashboardScreen(onStartQuiz = {})
+            learnGraph(
+                onOpenAllQuestions = navController::navigateToQuestionList,
+                onOpenQuizzes = navController::navigateToQuiz,
+            ) {
+                questionGraph(
+                    onOpenQuestion = navController::navigateToQuestionDetail,
+                    onNavigateUp = navController::navigateUp,
+                    leaveGuard = leaveGuard,
+                )
+                quizScreen(onNavigateUp = navController::navigateUp)
+            }
             moreScreen()
         }
     }
