@@ -8,6 +8,9 @@ interface AnswerRepository {
     /** Emits the stored answer to the question with [questionNumber], or `null` if there is none yet. */
     fun observeAnswer(questionNumber: Int): Flow<Answer?>
 
+    /** Emits the stored answers to [questionNumbers] in one query; questions without an answer are left out. */
+    fun observeAnswers(questionNumbers: List<Int>): Flow<List<Answer>>
+
     /**
      * Stores [text] as the answer to the question with [questionNumber]. Saved locally first and marked
      * for sync; a failure means the local save failed.

@@ -11,6 +11,10 @@ interface AnswerDao {
     @Query("SELECT * FROM answer WHERE questionNumber = :questionNumber")
     fun observe(questionNumber: Int): Flow<AnswerDto?>
 
+    /** The stored answers to [questionNumbers]; numbers without an answer have no row. */
+    @Query("SELECT * FROM answer WHERE questionNumber IN (:questionNumbers)")
+    fun observeAll(questionNumbers: List<Int>): Flow<List<AnswerDto>>
+
     @Upsert
     suspend fun upsert(answer: AnswerDto)
 }

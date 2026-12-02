@@ -26,6 +26,9 @@ class OfflineFirstAnswerRepository(
     override fun observeAnswer(questionNumber: Int): Flow<Answer?> =
         local.observeAnswer(questionNumber).map { it?.toEntity() }
 
+    override fun observeAnswers(questionNumbers: List<Int>): Flow<List<Answer>> =
+        local.observeAnswers(questionNumbers).map { answers -> answers.map { it.toEntity() } }
+
     override suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit> = suspendRunCatching {
         local.upsert(
             AnswerDto(

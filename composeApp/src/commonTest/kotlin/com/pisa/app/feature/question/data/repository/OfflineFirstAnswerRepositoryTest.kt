@@ -46,6 +46,23 @@ class OfflineFirstAnswerRepositoryTest {
     }
 
     @Test
+    fun `observeAnswers maps the local rows of the given questions`() = runTest {
+        // Given
+        local.answers.value = mapOf(
+            1 to AnswerDto(questionNumber = 1, text = "Eins", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED),
+            2 to AnswerDto(questionNumber = 2, text = "Zwei", updatedAtMillis = 2, syncStatus = SyncStatus.PENDING),
+        )
+
+        // When / Then
+        repository.observeAnswers(listOf(2, 3)).test {
+            assertEquals(
+                listOf(Answer(questionNumber = 2, text = "Zwei", updatedAt = Instant.fromEpochMilliseconds(2), isSynced = false)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
     fun `saveAnswer stores the answer locally as pending with the current time`() = runTest {
         // When
         val result = repository.saveAnswer(questionNumber = 1, text = "Amanita muscaria")

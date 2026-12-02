@@ -26,6 +26,17 @@ class FakeAnswerRepository(
         it[questionNumber]
     }
 
+    /** How often [observeAnswers] was called, so tests can check answers are loaded in one go. */
+    var observeAnswersCalls = 0
+
+    override fun observeAnswers(questionNumbers: List<Int>): Flow<List<Answer>> {
+        observeAnswersCalls++
+        return answers.map { all ->
+            observeError?.let { error -> throw error }
+            questionNumbers.mapNotNull { all[it] }
+        }
+    }
+
     /** Like the real repository: a successful save is stored locally as not yet synced. */
     override suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit> {
         saved += questionNumber to text

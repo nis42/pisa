@@ -26,10 +26,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pisa.app.core.navigation.LeaveGuard
+import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
+import com.pisa.app.feature.dashboard.presentation.navigation.dashboardScreen
+import com.pisa.app.feature.learn.presentation.navigation.learnGraph
 import com.pisa.app.feature.more.presentation.navigation.moreScreen
-import com.pisa.app.feature.question.presentation.navigation.QuestionGraphRoute
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionDetail
+import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionList
 import com.pisa.app.feature.question.presentation.navigation.questionGraph
+import com.pisa.app.feature.quiz.presentation.navigation.QuizRoute
+import com.pisa.app.feature.quiz.presentation.navigation.navigateToQuiz
+import com.pisa.app.feature.quiz.presentation.navigation.quizScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,14 +68,21 @@ fun AppNavigation(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = QuestionGraphRoute,
+            startDestination = DashboardRoute,
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
-            questionGraph(
-                onOpenQuestion = navController::navigateToQuestionDetail,
-                onNavigateUp = navController::navigateUp,
-                leaveGuard = leaveGuard,
-            )
+            dashboardScreen(onStartQuiz = navController::navigateToQuizInLearnTab)
+            learnGraph(
+                onOpenAllQuestions = navController::navigateToQuestionList,
+                onOpenQuizzes = navController::navigateToQuiz,
+            ) {
+                questionGraph(
+                    onOpenQuestion = navController::navigateToQuestionDetail,
+                    onNavigateUp = navController::navigateUp,
+                    leaveGuard = leaveGuard,
+                )
+                quizScreen(onNavigateUp = navController::navigateUp, leaveGuard = leaveGuard)
+            }
             moreScreen()
         }
     }
@@ -109,5 +122,17 @@ private fun NavHostController.navigateToTopLevelDestination(destination: TopLeve
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * Starts a new quiz from outside the "Lernen" tab: the quiz belongs to that tab, so switch to it first,
+ * then open the quiz there. Back leads to the tab's own screens, not to where the quiz was started.
+ * A quiz already open in the tab is replaced by the new one.
+ */
+private fun NavHostController.navigateToQuizInLearnTab() {
+    navigateToTopLevelDestination(TopLevelDestination.LEARN)
+    navigate(QuizRoute) {
+        popUpTo<QuizRoute> { inclusive = true }
     }
 }

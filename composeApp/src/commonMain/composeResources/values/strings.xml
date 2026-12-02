@@ -1,8 +1,65 @@
 <resources>
     <!-- Navigation -->
-    <string name="navigation_questions">Fragen</string>
+    <string name="navigation_dashboard">Start</string>
+    <string name="navigation_learn">Lernen</string>
     <string name="navigation_more">Mehr</string>
     <string name="navigation_back">Zurück</string>
+
+    <!-- Shared UI: Markdown formatting toolbar -->
+    <string name="format_bold">Fett</string>
+    <string name="format_italic">Kursiv</string>
+    <string name="format_bullet_list">Aufzählung</string>
+    <string name="format_numbered_list">Nummerierte Liste</string>
+
+    <!-- Shared UI: leave with unsaved changes -->
+    <string name="unsaved_changes_title">Änderungen speichern?</string>
+    <string name="unsaved_changes_text">Deine Antwort enthält ungespeicherte Änderungen.</string>
+    <string name="unsaved_changes_save">Speichern</string>
+    <string name="unsaved_changes_discard">Verwerfen</string>
+    <string name="unsaved_changes_cancel">Abbrechen</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Pisa</string>
+    <string name="dashboard_welcome_title">Willkommen bei Pisa</string>
+    <string name="dashboard_welcome_subtitle">Die App für Pilzsachverständige</string>
+    <string name="dashboard_start_quiz">Neues Quiz starten</string>
+
+    <!-- Learn -->
+    <string name="learn_title">Lernen</string>
+    <string name="learn_all_questions">Alle Fragen</string>
+    <string name="learn_all_questions_description">Den Fragenkatalog durchsuchen und eigene Antworten notieren</string>
+    <string name="learn_quizzes">Quiz</string>
+    <string name="learn_quizzes_description">10 zufällige Fragen: Antwort aufdecken und selbst bewerten</string>
+
+    <!-- Quiz -->
+    <string name="quiz_title">Quiz</string>
+    <string name="quiz_empty">Noch keine Fragen vorhanden.</string>
+    <string name="quiz_error">Das Quiz konnte nicht gestartet werden: %1$s</string>
+    <string name="quiz_error_unknown">Das Quiz konnte nicht gestartet werden.</string>
+    <string name="quiz_retry">Erneut versuchen</string>
+    <string name="quiz_question_number">Frage %1$d</string>
+    <string name="quiz_points">%1$d P.</string>
+    <string name="quiz_tap_to_flip">Karte antippen, um die Antwort zu sehen</string>
+    <string name="quiz_tap_to_flip_back">Antippen, um die Frage zu sehen</string>
+    <string name="quiz_your_answer">Deine Antwort</string>
+    <string name="quiz_edit_answer">Bearbeiten</string>
+    <string name="quiz_write_answer">Antwort schreiben</string>
+    <string name="quiz_answer_placeholder">Deine Antwort</string>
+    <string name="quiz_cancel_edit">Abbrechen</string>
+    <string name="quiz_save_answer">Speichern</string>
+    <string name="quiz_save_error">Die Antwort konnte nicht gespeichert werden.</string>
+    <string name="quiz_no_answer">Zu dieser Frage ist noch keine Antwort hinterlegt.</string>
+    <string name="quiz_rating_bad">Schlecht</string>
+    <string name="quiz_rating_good">Gut</string>
+    <string name="quiz_rating_perfect">Perfekt</string>
+    <string name="quiz_rated_count">%1$d/%2$d bewertet</string>
+    <string name="quiz_card_position">Karte %1$d von %2$d</string>
+    <string name="quiz_previous">Vorherige Karte</string>
+    <string name="quiz_next">Nächste Karte</string>
+    <string name="quiz_finished_title">Quiz beendet</string>
+    <string name="quiz_finished_summary">Du hast %1$d Fragen bewertet.</string>
+    <string name="quiz_restart">Neues Quiz starten</string>
+    <string name="quiz_back">Zurück zur Übersicht</string>
 
     <!-- Question list -->
     <string name="question_list_title">Fragen</string>
@@ -28,17 +85,6 @@
     <string name="answer_unsaved">Ungespeicherte Änderungen</string>
     <string name="answer_not_synced">Gespeichert, noch nicht synchronisiert</string>
     <string name="answer_save_error">Antwort konnte nicht gespeichert werden.</string>
-    <string name="answer_format_bold">Fett</string>
-    <string name="answer_format_italic">Kursiv</string>
-    <string name="answer_format_bullet_list">Aufzählung</string>
-    <string name="answer_format_numbered_list">Nummerierte Liste</string>
-
-    <!-- Leave with unsaved answer -->
-    <string name="answer_leave_title">Änderungen speichern?</string>
-    <string name="answer_leave_text">Deine Antwort enthält ungespeicherte Änderungen.</string>
-    <string name="answer_leave_save">Speichern</string>
-    <string name="answer_leave_discard">Verwerfen</string>
-    <string name="answer_leave_cancel">Abbrechen</string>
 
     <!-- More -->
     <string name="more_title">Mehr</string>
