@@ -15,8 +15,8 @@ data class QuizCardUiModel(
 sealed interface QuizUiState {
     data object Loading : QuizUiState
 
-    /** The quiz could not be put together; [Retry][QuizAction.Restart] tries again. */
-    data class Error(val message: String) : QuizUiState
+    /** The quiz could not be put together ([message] is `null` if the cause has none); [Retry][QuizAction.Restart] tries again. */
+    data class Error(val message: String?) : QuizUiState
 
     /** There are no questions to ask yet. */
     data object Empty : QuizUiState

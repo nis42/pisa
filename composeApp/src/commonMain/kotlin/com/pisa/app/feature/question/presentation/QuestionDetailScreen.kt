@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +40,7 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.material3.OutlinedRichTextEditor
 import com.pisa.app.core.sharedui.MarkdownFormattingToolbar
+import com.pisa.app.core.sharedui.UnsavedChangesDialog
 import com.pisa.app.core.sharedui.normalizeMarkdownText
 import com.pisa.app.core.sharedui.setMarkdownText
 import com.pisa.app.core.sharedui.toMarkdownText
@@ -49,11 +49,6 @@ import com.pisa.app.core.designsystem.component.glassTopAppBarColors
 import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.resources.Res
 import com.pisa.app.resources.answer_label
-import com.pisa.app.resources.answer_leave_cancel
-import com.pisa.app.resources.answer_leave_discard
-import com.pisa.app.resources.answer_leave_save
-import com.pisa.app.resources.answer_leave_text
-import com.pisa.app.resources.answer_leave_title
 import com.pisa.app.resources.answer_not_synced
 import com.pisa.app.resources.answer_save
 import com.pisa.app.resources.answer_save_error
@@ -157,7 +152,7 @@ fun QuestionDetailScreen(
     }
 
     if (showLeaveDialog) {
-        LeaveDialog(
+        UnsavedChangesDialog(
             canDiscard = !state.isSaving,
             onSave = {
                 showLeaveDialog = false
@@ -293,24 +288,5 @@ private fun ErrorText(text: String) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
-    )
-}
-
-@Composable
-private fun LeaveDialog(canDiscard: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(stringResource(Res.string.answer_leave_title)) },
-        text = { Text(stringResource(Res.string.answer_leave_text)) },
-        confirmButton = {
-            TextButton(onClick = onSave) { Text(stringResource(Res.string.answer_leave_save)) }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onCancel) { Text(stringResource(Res.string.answer_leave_cancel)) }
-                // A save still running can't be taken back, so there's nothing to discard until it is done.
-                TextButton(onClick = onDiscard, enabled = canDiscard) { Text(stringResource(Res.string.answer_leave_discard)) }
-            }
-        },
     )
 }

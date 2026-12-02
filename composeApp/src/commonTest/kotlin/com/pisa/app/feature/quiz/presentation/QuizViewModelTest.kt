@@ -6,6 +6,7 @@ import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
 import com.pisa.app.feature.quiz.domain.entity.QuizRating
 import com.pisa.app.feature.quiz.domain.usecase.StartQuizUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -310,5 +311,95 @@ class QuizViewModelTest {
         // Then
         assertEquals(false, viewModel.inProgress().isEditing)
         assertEquals(emptyList(), answers.saved)
+    }
+
+    @Test
+    fun `shows an error without a message when the cause has none`() = runTest(testDispatcher) {
+        // Given
+        val answers = FakeAnswerRepository().apply { observeError = IllegalStateException() }
+
+        // When
+        val viewModel = viewModel(questionRepository(2), answers)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(QuizUiState.Error(null), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `saving stores the answer in normalized form`() = runTest(testDispatcher) {
+        // Given
+        val answers = FakeAnswerRepository()
+        val viewModel = viewModel(answerRepository = answers)
+        advanceUntilIdle()
+        val number = viewModel.inProgress().current.number
+        viewModel.onAction(QuizAction.Flip)
+        viewModel.onAction(QuizAction.EditAnswer)
+
+        // When
+        viewModel.onAction(QuizAction.SaveAnswer("_Amanita_"))
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(number to "*Amanita*"), answers.saved)
+        assertEquals("*Amanita*", viewModel.inProgress().current.answer)
+    }
+
+    @Test
+    fun `saving a blank answer shows no answer on the card`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuizAction.Flip)
+        viewModel.onAction(QuizAction.EditAnswer)
+
+        // When
+        viewModel.onAction(QuizAction.SaveAnswer("  \n "))
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(null, viewModel.inProgress().current.answer)
+    }
+
+    @Test
+    fun `a save that ends after a restart leaves the new quiz alone`() = runTest(testDispatcher) {
+        // Given a save still in progress
+        val gate = CompletableDeferred<Unit>()
+        val answers = FakeAnswerRepository().apply { saveGate = gate }
+        val viewModel = viewModel(answerRepository = answers)
+        advanceUntilIdle()
+        viewModel.onAction(QuizAction.Flip)
+        viewModel.onAction(QuizAction.EditAnswer)
+        viewModel.onAction(QuizAction.SaveAnswer("Alt"))
+        advanceUntilIdle()
+
+        // When the quiz restarts and the new one is flipped and edited, then the old save finishes
+        viewModel.onAction(QuizAction.Restart)
+        advanceUntilIdle()
+        viewModel.onAction(QuizAction.Flip)
+        viewModel.onAction(QuizAction.EditAnswer)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // Then the new quiz is still being edited
+        val state = viewModel.inProgress()
+        assertEquals(true, state.isEditing)
+        assertEquals(false, state.isSaving)
+    }
+
+    @Test
+    fun `restarting twice ends with one running quiz`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuizAction.Restart)
+        viewModel.onAction(QuizAction.Restart)
+        assertEquals(QuizUiState.Loading, viewModel.uiState.value)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(3, viewModel.inProgress().cards.size)
     }
 }

@@ -2,10 +2,12 @@ package com.pisa.app.feature.quiz.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pisa.app.core.sharedui.normalizeMarkdownText
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.quiz.domain.entity.QuizCard
 import com.pisa.app.feature.quiz.domain.entity.QuizRating
 import com.pisa.app.feature.quiz.domain.usecase.StartQuizUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +29,11 @@ class QuizViewModel(
 
     private val _uiState = MutableStateFlow<QuizUiState>(QuizUiState.Loading)
     val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
+
+    private var startJob: Job? = null
+
+    /** Counts the quizzes started, so a save that ends after a restart doesn't touch the new quiz. */
+    private var quizId = 0
 
     init {
         start()
@@ -55,12 +62,16 @@ class QuizViewModel(
         val state = _uiState.value
         if (state !is QuizUiState.InProgress || !state.isEditing || state.isSaving) return
         val number = state.current.number
+        val savingQuizId = quizId
+        // Stored like on the question detail, so both show and compare the same text.
+        val normalized = normalizeMarkdownText(markdown)
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
-            val saved = saveAnswer(number, markdown).isSuccess
+            val saved = saveAnswer(number, normalized).isSuccess
+            if (savingQuizId != quizId) return@launch
             updateInProgress { current ->
                 if (saved) {
-                    val answer = markdown.takeIf { it.isNotBlank() }
+                    val answer = normalized.takeIf { it.isNotBlank() }
                     current.copy(
                         cards = current.cards.map { if (it.number == number) it.copy(answer = answer) else it },
                         isEditing = false,
@@ -74,13 +85,16 @@ class QuizViewModel(
     }
 
     private fun start() {
-        viewModelScope.launch {
-            _uiState.value = QuizUiState.Loading
+        // A restart replaces a start that is still running, so the last request wins, not the slowest one.
+        startJob?.cancel()
+        quizId++
+        _uiState.value = QuizUiState.Loading
+        startJob = viewModelScope.launch {
             _uiState.value = startQuiz().fold(
                 onSuccess = { cards ->
                     if (cards.isEmpty()) QuizUiState.Empty else QuizUiState.InProgress(cards.map { it.toUiModel() })
                 },
-                onFailure = { QuizUiState.Error(it.message ?: "Unknown error") },
+                onFailure = { QuizUiState.Error(it.message) },
             )
         }
     }

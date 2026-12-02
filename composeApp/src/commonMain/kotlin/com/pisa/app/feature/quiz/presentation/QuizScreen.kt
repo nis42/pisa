@@ -39,11 +39,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,8 +74,11 @@ import com.mohamedrejeb.richeditor.ui.material3.OutlinedRichTextEditor
 import com.pisa.app.core.designsystem.component.GlassBackground
 import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.designsystem.component.glassTopAppBarColors
+import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.core.sharedui.MarkdownFormattingToolbar
 import com.pisa.app.core.sharedui.MarkdownText
+import com.pisa.app.core.sharedui.UnsavedChangesDialog
+import com.pisa.app.core.sharedui.normalizeMarkdownText
 import com.pisa.app.core.sharedui.setMarkdownText
 import com.pisa.app.core.sharedui.toMarkdownText
 import com.pisa.app.core.designsystem.theme.PisaTheme
@@ -84,6 +92,7 @@ import com.pisa.app.resources.quiz_back
 import com.pisa.app.resources.quiz_card_position
 import com.pisa.app.resources.quiz_empty
 import com.pisa.app.resources.quiz_error
+import com.pisa.app.resources.quiz_error_unknown
 import com.pisa.app.resources.quiz_finished_summary
 import com.pisa.app.resources.quiz_finished_title
 import com.pisa.app.resources.quiz_next
@@ -117,11 +126,18 @@ import kotlin.math.abs
 @Composable
 fun QuizRoot(
     onNavigateUp: () -> Unit,
+    leaveGuard: LeaveGuard,
     modifier: Modifier = Modifier,
     viewModel: QuizViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    QuizScreen(state = state, onAction = viewModel::onAction, onNavigateUp = onNavigateUp, modifier = modifier)
+    QuizScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        onNavigateUp = onNavigateUp,
+        leaveGuard = leaveGuard,
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,10 +146,72 @@ fun QuizScreen(
     state: QuizUiState,
     onAction: (QuizAction) -> Unit,
     onNavigateUp: () -> Unit,
+    leaveGuard: LeaveGuard,
     modifier: Modifier = Modifier,
 ) {
+    val inProgress = state as? QuizUiState.InProgress
+    val isEditing = inProgress?.isEditing == true
+    // The draft of the answer being edited: a new one per edit, saveable, so it survives rotation and
+    // tab switches while the ViewModel still is in editing mode.
+    val editor: RichTextState? = if (inProgress != null && inProgress.isEditing) {
+        key(inProgress.current.number) {
+            rememberSaveable(saver = RichTextState.Saver) {
+                RichTextState().apply { setMarkdownText(inProgress.current.answer.orEmpty()) }
+            }
+        }
+    } else {
+        null
+    }
+    // annotatedString changes with every text or formatting edit, so this re-exports only then.
+    val draftMarkdown = editor?.let { remember(it, it.annotatedString) { normalizeMarkdownText(it.toMarkdownText()) } }
+    val savedAnswer = inProgress?.current?.answer
+    val savedMarkdown = remember(savedAnswer) { normalizeMarkdownText(savedAnswer.orEmpty()) }
+    val hasUnsavedChanges = draftMarkdown != null && draftMarkdown != savedMarkdown
+
+    // Navigation from outside (the bottom bar) waits for the user's decision about unsaved changes.
+    var showLeaveDialog by remember { mutableStateOf(false) }
+    var afterLeaving by remember { mutableStateOf<(() -> Unit)?>(null) }
+    DisposableEffect(leaveGuard, hasUnsavedChanges) {
+        val interceptor: (() -> Unit) -> Unit = { proceed ->
+            afterLeaving = proceed
+            showLeaveDialog = true
+        }
+        if (hasUnsavedChanges) leaveGuard.intercept(interceptor)
+        onDispose { leaveGuard.release(interceptor) }
+    }
+    // "Save" in the dialog leaves once the answer is stored; if saving fails, the user stays.
+    val saveFailed = inProgress?.saveFailed == true
+    LaunchedEffect(isEditing, saveFailed) {
+        val proceed = afterLeaving ?: return@LaunchedEffect
+        if (!isEditing) {
+            afterLeaving = null
+            proceed()
+        } else if (saveFailed) {
+            afterLeaving = null
+        }
+    }
+    if (showLeaveDialog && editor != null) {
+        UnsavedChangesDialog(
+            canDiscard = inProgress?.isSaving != true,
+            onSave = {
+                showLeaveDialog = false
+                onAction(QuizAction.SaveAnswer(draftMarkdown.orEmpty()))
+            },
+            onDiscard = {
+                showLeaveDialog = false
+                val proceed = afterLeaving
+                afterLeaving = null
+                onAction(QuizAction.CancelEdit)
+                proceed?.invoke()
+            },
+            onCancel = {
+                showLeaveDialog = false
+                afterLeaving = null
+            },
+        )
+    }
+
     // While an answer is edited, back (system or top bar) closes the editor instead of the quiz.
-    val isEditing = state is QuizUiState.InProgress && state.isEditing
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = isEditing,
@@ -166,10 +244,14 @@ fun QuizScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(stringResource(Res.string.quiz_error, state.message), textAlign = TextAlign.Center)
+                    Text(
+                        text = state.message?.let { stringResource(Res.string.quiz_error, it) }
+                            ?: stringResource(Res.string.quiz_error_unknown),
+                        textAlign = TextAlign.Center,
+                    )
                     Button(onClick = { onAction(QuizAction.Restart) }) { Text(stringResource(Res.string.quiz_retry)) }
                 }
-                is QuizUiState.InProgress -> QuizInProgress(state = state, onAction = onAction)
+                is QuizUiState.InProgress -> QuizInProgress(state = state, editor = editor, onAction = onAction)
                 is QuizUiState.Finished -> QuizFinished(
                     state = state,
                     onRestart = { onAction(QuizAction.Restart) },
@@ -181,7 +263,7 @@ fun QuizScreen(
 }
 
 @Composable
-private fun QuizInProgress(state: QuizUiState.InProgress, onAction: (QuizAction) -> Unit) {
+private fun QuizInProgress(state: QuizUiState.InProgress, editor: RichTextState?, onAction: (QuizAction) -> Unit) {
     // imePadding: the card shrinks above the keyboard while the answer is edited.
     Column(
         modifier = Modifier.fillMaxSize().imePadding().padding(16.dp),
@@ -189,7 +271,7 @@ private fun QuizInProgress(state: QuizUiState.InProgress, onAction: (QuizAction)
     ) {
         // While editing, the card gets all the room: progress, rating and card navigation are hidden.
         if (!state.isEditing) QuizProgress(state = state)
-        CardStack(state = state, onAction = onAction, modifier = Modifier.weight(1f).fillMaxWidth())
+        CardStack(state = state, editor = editor, onAction = onAction, modifier = Modifier.weight(1f).fillMaxWidth())
         if (!state.isEditing) {
             // Fixed height, so the stack doesn't jump when the rating buttons appear.
             Box(modifier = Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
@@ -233,7 +315,12 @@ private fun QuizProgress(state: QuizUiState.InProgress) {
  * cards are left. The top card slides in the direction of travel when the current card changes.
  */
 @Composable
-private fun CardStack(state: QuizUiState.InProgress, onAction: (QuizAction) -> Unit, modifier: Modifier = Modifier) {
+private fun CardStack(
+    state: QuizUiState.InProgress,
+    editor: RichTextState?,
+    onAction: (QuizAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val cardsBehind = (state.cards.lastIndex - state.currentIndex).coerceAtMost(MAX_CARDS_BEHIND)
     Box(modifier = modifier) {
         for (depth in cardsBehind downTo 1) {
@@ -266,26 +353,29 @@ private fun CardStack(state: QuizUiState.InProgress, onAction: (QuizAction) -> U
                     },
             ) {}
         }
+        // Each card keeps the side it was on while it slides out; flipping or editing the shown card
+        // (same index) updates it in place without a transition.
         AnimatedContent(
-            targetState = state.currentIndex,
+            targetState = TopCard(
+                index = state.currentIndex,
+                isFlipped = state.isFlipped,
+                back = BackSide(isEditing = state.isEditing, isSaving = state.isSaving, saveFailed = state.saveFailed),
+            ),
+            contentKey = { it.index },
             transitionSpec = {
-                val direction = if (targetState > initialState) 1 else -1
+                val direction = if (targetState.index > initialState.index) 1 else -1
                 (slideInHorizontally { it * direction } + fadeIn()) togetherWith
                     (slideOutHorizontally { -it * direction } + fadeOut())
             },
             modifier = Modifier.fillMaxSize().padding(bottom = STACK_OFFSET * MAX_CARDS_BEHIND),
-        ) { index ->
-            val card = state.cards[index]
-            val isTop = index == state.currentIndex
+        ) { top ->
+            val card = state.cards[top.index]
             FlipCard(
                 card = card,
-                isFlipped = isTop && state.isFlipped,
+                isFlipped = top.isFlipped,
                 rating = state.ratings[card.number],
-                back = BackSide(
-                    isEditing = isTop && state.isEditing,
-                    isSaving = isTop && state.isSaving,
-                    saveFailed = isTop && state.saveFailed,
-                ),
+                back = top.back,
+                editor = editor.takeIf { top.back.isEditing },
                 onAction = onAction,
                 onFlip = { onAction(QuizAction.Flip) },
                 onSwipe = { forward -> onAction(if (forward) QuizAction.Next else QuizAction.Previous) },
@@ -302,6 +392,7 @@ private fun FlipCard(
     isFlipped: Boolean,
     rating: QuizRating?,
     back: BackSide,
+    editor: RichTextState?,
     onAction: (QuizAction) -> Unit,
     onFlip: () -> Unit,
     onSwipe: (forward: Boolean) -> Unit,
@@ -344,7 +435,7 @@ private fun FlipCard(
         } else {
             // Counter-rotate the back so its content isn't mirrored.
             Box(modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
-                CardBack(card = card, rating = rating, back = back, onAction = onAction)
+                CardBack(card = card, rating = rating, back = back, editor = editor, onAction = onAction)
             }
         }
     }
@@ -365,6 +456,10 @@ private fun CardFront(card: QuizCardUiModel, rating: QuizRating?) {
     }
 }
 
+/** What the card at [index] shows when it is on top: which side, and the editing state of its answer. */
+@Immutable
+private data class TopCard(val index: Int, val isFlipped: Boolean, val back: BackSide)
+
 /** The state of editing the own answer on the answer side of a card. */
 @Immutable
 private data class BackSide(
@@ -374,7 +469,13 @@ private data class BackSide(
 )
 
 @Composable
-private fun CardBack(card: QuizCardUiModel, rating: QuizRating?, back: BackSide, onAction: (QuizAction) -> Unit) {
+private fun CardBack(
+    card: QuizCardUiModel,
+    rating: QuizRating?,
+    back: BackSide,
+    editor: RichTextState?,
+    onAction: (QuizAction) -> Unit,
+) {
     Column(modifier = Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CardHeader(card = card, rating = rating)
         Text(
@@ -382,9 +483,9 @@ private fun CardBack(card: QuizCardUiModel, rating: QuizRating?, back: BackSide,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
-        if (back.isEditing) {
+        if (back.isEditing && editor != null) {
             CardAnswerEditor(
-                initialMarkdown = card.answer,
+                editor = editor,
                 isSaving = back.isSaving,
                 saveFailed = back.saveFailed,
                 onCancel = { onAction(QuizAction.CancelEdit) },
@@ -438,18 +539,17 @@ private fun HintText(text: String) {
     )
 }
 
-/** Edits the own answer right on the card; the draft lives here until it is saved or discarded. */
+/** Edits the own answer right on the card; [editor] holds the draft until it is saved or discarded. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CardAnswerEditor(
-    initialMarkdown: String?,
+    editor: RichTextState,
     isSaving: Boolean,
     saveFailed: Boolean,
     onCancel: () -> Unit,
     onSave: (markdown: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val editor = remember { RichTextState().apply { setMarkdownText(initialMarkdown.orEmpty()) } }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MarkdownFormattingToolbar(editor = editor)
         OutlinedRichTextEditor(
@@ -631,6 +731,7 @@ private fun QuizScreenPreview() {
                 ),
                 onAction = {},
                 onNavigateUp = {},
+                leaveGuard = LeaveGuard(),
             )
         }
     }
