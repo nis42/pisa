@@ -8,6 +8,7 @@ import com.pisa.app.feature.question.domain.repository.QuestionRepository
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
@@ -50,6 +51,9 @@ class QuestionModule {
 
     @Factory
     fun observeAnswerUseCase(repository: AnswerRepository): ObserveAnswerUseCase = ObserveAnswerUseCase(repository)
+
+    @Factory
+    fun observeAnswersUseCase(repository: AnswerRepository): ObserveAnswersUseCase = ObserveAnswersUseCase(repository)
 
     @Factory
     fun saveAnswerUseCase(repository: AnswerRepository): SaveAnswerUseCase = SaveAnswerUseCase(repository)

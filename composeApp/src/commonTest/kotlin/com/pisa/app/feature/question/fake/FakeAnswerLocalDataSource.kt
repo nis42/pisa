@@ -17,6 +17,9 @@ class FakeAnswerLocalDataSource(
 
     override fun observeAnswer(questionNumber: Int): Flow<AnswerDto?> = answers.map { it[questionNumber] }
 
+    override fun observeAnswers(questionNumbers: List<Int>): Flow<List<AnswerDto>> =
+        answers.map { all -> questionNumbers.mapNotNull { all[it] } }
+
     override suspend fun upsert(answer: AnswerDto) {
         upsertError?.let { throw it }
         answers.value = answers.value + (answer.questionNumber to answer)

@@ -68,4 +68,20 @@ class AnswerDaoTest {
         // Then
         assertEquals(answer, dao.observe(1).first())
     }
+
+    @Test
+    fun `observeAll returns the stored answers to the given questions only`() = runTest {
+        // Given
+        val first = AnswerDto(questionNumber = 1, text = "Eins", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED)
+        val third = AnswerDto(questionNumber = 3, text = "Drei", updatedAtMillis = 3, syncStatus = SyncStatus.PENDING)
+        dao.upsert(first)
+        dao.upsert(AnswerDto(questionNumber = 2, text = "Zwei", updatedAtMillis = 2, syncStatus = SyncStatus.SYNCED))
+        dao.upsert(third)
+
+        // When
+        val answers = dao.observeAll(listOf(1, 3, 4)).first()
+
+        // Then
+        assertEquals(setOf(first, third), answers.toSet())
+    }
 }

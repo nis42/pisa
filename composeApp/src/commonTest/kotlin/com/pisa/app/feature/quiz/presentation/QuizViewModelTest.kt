@@ -1,7 +1,10 @@
 package com.pisa.app.feature.quiz.presentation
 
 import com.pisa.app.feature.question.domain.entity.Question
+import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
+import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
 import com.pisa.app.feature.quiz.domain.entity.QuizRating
@@ -43,7 +46,12 @@ class QuizViewModelTest {
         questionRepository: FakeQuestionRepository = questionRepository(3),
         answerRepository: FakeAnswerRepository = FakeAnswerRepository(),
     ) = QuizViewModel(
-        startQuiz = StartQuizUseCase(questionRepository, answerRepository, Random(7)),
+        startQuiz = StartQuizUseCase(
+            syncQuestions = SyncQuestionsUseCase(questionRepository),
+            getQuestions = GetQuestionsUseCase(questionRepository),
+            observeAnswers = ObserveAnswersUseCase(answerRepository),
+            random = Random(7),
+        ),
         saveAnswer = SaveAnswerUseCase(answerRepository),
     )
 
