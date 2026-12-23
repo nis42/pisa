@@ -48,6 +48,7 @@ import com.pisa.app.core.sharedui.setMarkdownText
 import com.pisa.app.core.sharedui.toMarkdownText
 import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.designsystem.component.glassTopAppBarColors
+import com.pisa.app.core.designsystem.theme.question
 import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.core.platform.isTouchFirstPlatform
 import com.pisa.app.resources.Res
@@ -291,7 +292,7 @@ private fun QuestionText(question: QuestionUiModel) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PointsChip(text = stringResource(Res.string.question_detail_points, question.points))
-            Text(text = question.text, style = MaterialTheme.typography.titleLarge)
+            Text(text = question.text, style = MaterialTheme.typography.question)
         }
     }
 }

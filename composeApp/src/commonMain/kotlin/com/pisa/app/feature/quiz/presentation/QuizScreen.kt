@@ -82,6 +82,7 @@ import com.pisa.app.core.sharedui.normalizeMarkdownText
 import com.pisa.app.core.sharedui.setMarkdownText
 import com.pisa.app.core.sharedui.toMarkdownText
 import com.pisa.app.core.designsystem.theme.PisaTheme
+import com.pisa.app.core.designsystem.theme.question
 import com.pisa.app.feature.quiz.domain.entity.QuizRating
 import com.pisa.app.resources.Res
 import com.pisa.app.resources.ic_arrow_back
@@ -448,7 +449,7 @@ private fun CardFront(card: QuizCardUiModel, rating: QuizRating?) {
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = card.question,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.question,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
