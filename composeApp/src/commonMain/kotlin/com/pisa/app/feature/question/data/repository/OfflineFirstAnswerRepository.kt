@@ -1,27 +1,45 @@
 package com.pisa.app.feature.question.data.repository
 
+import com.pisa.app.core.auth.SessionStore
 import com.pisa.app.core.sync.SyncStatus
+import com.pisa.app.core.util.AppLog
 import com.pisa.app.core.util.suspendRunCatching
 import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.AnswerLocalDataSource
+import com.pisa.app.feature.question.data.mapper.toDto
 import com.pisa.app.feature.question.data.mapper.toEntity
+import com.pisa.app.feature.question.data.mapper.toRemoteDto
+import com.pisa.app.feature.question.data.remote.AnswerRemoteDataSource
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.annotation.Single
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Answers live in the local database, the single source of truth. Every save is stored as
- * [SyncStatus.PENDING]; once a backend exists, a `sync()` pushes pending answers and then pulls
- * (see the offline-first rules in `architecture.md`).
+ * [SyncStatus.PENDING] and then synced; a failed sync is not a failed save, the answer stays queued.
+ *
+ * [sync] needs a signed-in user: signed out, answers just stay on the device and are pushed after the
+ * next sign-in. Local answers belong to whoever signs in next (there is no per-account local copy yet).
  */
 @Single
 class OfflineFirstAnswerRepository(
     private val local: AnswerLocalDataSource,
+    private val remote: AnswerRemoteDataSource,
+    private val sessions: SessionStore,
     private val clock: Clock,
 ) : AnswerRepository {
+
+    private val syncMutex = Mutex()
 
     override fun observeAnswer(questionNumber: Int): Flow<Answer?> =
         local.observeAnswer(questionNumber).map { it?.toEntity() }
@@ -38,5 +56,59 @@ class OfflineFirstAnswerRepository(
                 syncStatus = SyncStatus.PENDING,
             ),
         )
+        // Best effort and bounded, so saving offline or on a bad connection doesn't hang the caller.
+        if (withTimeoutOrNull(SAVE_SYNC_TIMEOUT) { sync() } == null) {
+            AppLog.warn(TAG, "sync after save took longer than $SAVE_SYNC_TIMEOUT, the answer stays pending")
+        }
+    }
+
+    override suspend fun sync(): Result<Unit> = suspendRunCatching {
+        val userId = sessions.get()?.userId
+        if (userId == null) {
+            AppLog.info(TAG, "sync skipped: no signed-in user")
+            return@suspendRunCatching
+        }
+        syncMutex.withLock {
+            pushPending(userId)
+            pullRemote()
+        }
+    }.onFailure { AppLog.warn(TAG, "sync failed, pending answers stay pending", it) }
+
+    // Only the user id matters: refreshed tokens re-emit the session but must not trigger another sync.
+    override fun syncWhenSignedIn(): Flow<Result<Unit>> =
+        sessions.observe()
+            .map { it?.userId }
+            .distinctUntilChanged()
+            .filterNotNull()
+            .map { sync() }
+
+    private suspend fun pushPending(userId: String) {
+        val pending = local.getPending()
+        if (pending.isEmpty()) return
+        AppLog.info(TAG, "pushing ${pending.size} pending answer(s)")
+        remote.push(pending.map { it.toRemoteDto(userId) })
+        pending.forEach { local.markSynced(it) }
+    }
+
+    private suspend fun pullRemote() {
+        val answers = buildList {
+            var offset = 0
+            do {
+                val page = remote.fetch(offset = offset, limit = REMOTE_PAGE_SIZE)
+                addAll(page)
+                offset += page.size
+            } while (page.size == REMOTE_PAGE_SIZE)
+        }
+        local.upsertSyncedIfNotPending(answers.map { it.toDto() })
+        AppLog.info(TAG, "pulled ${answers.size} answer(s)")
+    }
+
+    companion object {
+        private const val TAG = "AnswerSync"
+
+        val SAVE_SYNC_TIMEOUT: Duration = 5.seconds
+
+        /** Rows per request to the backend, below PostgREST's default limit of 1000. */
+        const val REMOTE_PAGE_SIZE: Int = 500
     }
 }

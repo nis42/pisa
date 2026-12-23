@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -29,6 +30,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class QuestionListViewModel(
     getPagedQuestions: GetPagedQuestionsUseCase,
     private val syncQuestions: SyncQuestionsUseCase,
+    private val syncAnswers: SyncAnswersUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuestionListUiState(isSyncing = true))
@@ -72,6 +74,8 @@ class QuestionListViewModel(
     }
 
     private fun sync() {
+        // Failures are not shown here: an answer that did not sync is marked as pending where it is shown.
+        viewModelScope.launch { syncAnswers() }
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true, syncError = null) }
             val error = syncQuestions().exceptionOrNull()

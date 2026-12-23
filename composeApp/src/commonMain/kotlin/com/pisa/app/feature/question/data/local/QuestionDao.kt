@@ -43,8 +43,28 @@ abstract class QuestionDao {
     @Query("DELETE FROM question WHERE number NOT IN (:numbers)")
     abstract suspend fun deleteAllExcept(numbers: List<Int>)
 
+    @Query("DELETE FROM question WHERE number IN (:numbers)")
+    abstract suspend fun deleteAll(numbers: List<Int>)
+
     @Query("SELECT version FROM question_catalog WHERE id = ${QuestionCatalogDto.SINGLETON_ID}")
     abstract suspend fun getCatalogVersion(): Int?
+
+    @Query("SELECT remoteCursor FROM question_catalog WHERE id = ${QuestionCatalogDto.SINGLETON_ID}")
+    abstract suspend fun getRemoteCursor(): String?
+
+    @Query("UPDATE question_catalog SET remoteCursor = :cursor WHERE id = ${QuestionCatalogDto.SINGLETON_ID}")
+    abstract suspend fun setRemoteCursor(cursor: String)
+
+    /**
+     * Applies questions pulled from the backend and remembers [cursor] as the position to continue
+     * from, atomically: a crash never records a cursor for changes that were not applied.
+     */
+    @Transaction
+    open suspend fun applyRemoteChanges(upserts: List<QuestionDto>, deletedNumbers: List<Int>, cursor: String) {
+        upsert(upserts)
+        deleteAll(deletedNumbers)
+        setRemoteCursor(cursor)
+    }
 
     @Upsert
     abstract suspend fun upsertCatalog(catalog: QuestionCatalogDto)

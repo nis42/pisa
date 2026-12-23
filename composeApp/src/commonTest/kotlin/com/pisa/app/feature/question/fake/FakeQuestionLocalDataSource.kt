@@ -40,9 +40,23 @@ class FakeQuestionLocalDataSource(
 
     override suspend fun getCatalogVersion(): Int? = catalogVersion
 
+    /** Mirrors `question_catalog.remoteCursor`. */
+    var remoteCursor: String? = null
+
+    // Like the DAO, importing the catalog forgets the remote cursor.
     override suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>) {
         replaceCalls++
         this.questions.value = questions
         catalogVersion = version
+        remoteCursor = null
+    }
+
+    override suspend fun getRemoteCursor(): String? = remoteCursor
+
+    override suspend fun applyRemoteChanges(upserts: List<QuestionDto>, deletedNumbers: List<Int>, cursor: String) {
+        val upsertedNumbers = upserts.map { it.number }.toSet()
+        questions.value = questions.value
+            .filter { it.number !in upsertedNumbers && it.number !in deletedNumbers } + upserts
+        remoteCursor = cursor
     }
 }

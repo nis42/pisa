@@ -26,10 +26,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pisa.app.core.navigation.LeaveGuard
+import com.pisa.app.feature.auth.presentation.navigation.AccountSection
 import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
 import com.pisa.app.feature.dashboard.presentation.navigation.dashboardScreen
 import com.pisa.app.feature.learn.presentation.navigation.learnGraph
 import com.pisa.app.feature.more.presentation.navigation.moreScreen
+import com.pisa.app.feature.question.presentation.navigation.AnswerSyncEffect
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionDetail
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionList
 import com.pisa.app.feature.question.presentation.navigation.questionGraph
@@ -48,6 +50,7 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
+    AnswerSyncEffect()
     val leaveGuard = remember { LeaveGuard() }
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
 
@@ -83,7 +86,7 @@ fun AppNavigation(
                 )
                 quizScreen(onNavigateUp = navController::navigateUp, leaveGuard = leaveGuard)
             }
-            moreScreen()
+            moreScreen(accountContent = { AccountSection() })
         }
     }
 }

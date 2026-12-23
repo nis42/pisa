@@ -11,6 +11,8 @@ import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersWhenSignedInUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Factory
@@ -54,6 +56,13 @@ class QuestionModule {
 
     @Factory
     fun observeAnswersUseCase(repository: AnswerRepository): ObserveAnswersUseCase = ObserveAnswersUseCase(repository)
+
+    @Factory
+    fun syncAnswersUseCase(repository: AnswerRepository): SyncAnswersUseCase = SyncAnswersUseCase(repository)
+
+    @Factory
+    fun syncAnswersWhenSignedInUseCase(repository: AnswerRepository): SyncAnswersWhenSignedInUseCase =
+        SyncAnswersWhenSignedInUseCase(repository)
 
     @Factory
     fun saveAnswerUseCase(repository: AnswerRepository): SaveAnswerUseCase = SaveAnswerUseCase(repository)

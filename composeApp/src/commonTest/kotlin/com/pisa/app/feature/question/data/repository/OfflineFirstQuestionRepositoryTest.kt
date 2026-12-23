@@ -5,10 +5,12 @@ import app.cash.turbine.test
 import com.pisa.app.feature.question.data.bundled.QuestionCatalogJson
 import com.pisa.app.feature.question.data.bundled.QuestionJson
 import com.pisa.app.feature.question.data.local.QuestionDto
+import com.pisa.app.feature.question.data.remote.QuestionRemoteDto
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.fake.FakeQuestionBundledDataSource
 import com.pisa.app.feature.question.fake.FakeQuestionLocalDataSource
+import com.pisa.app.feature.question.fake.FakeQuestionRemoteDataSource
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,7 +25,11 @@ class OfflineFirstQuestionRepositoryTest {
             questions = listOf(QuestionJson(number = 1, text = "Erste Frage", points = 3)),
         ),
     )
-    private val repository = OfflineFirstQuestionRepository(local, bundled)
+    private val remote = FakeQuestionRemoteDataSource()
+    private val repository = OfflineFirstQuestionRepository(local, bundled, remote)
+
+    private fun remoteQuestion(number: Int, text: String, updatedAt: String, deleted: Boolean = false) =
+        QuestionRemoteDto(number = number, text = text, points = 1, deleted = deleted, updatedAt = updatedAt)
 
     @Test
     fun `observeQuestions maps local rows to domain questions`() = runTest {
@@ -136,6 +142,94 @@ class OfflineFirstQuestionRepositoryTest {
         // Then
         assertEquals(listOf(QuestionDto(number = 1, text = "Erste Frage", points = 3)), local.questions.value)
         assertEquals(2, local.catalogVersion)
+    }
+
+    @Test
+    fun `sync pulls changed questions from the backend into the local database`() = runTest {
+        // Given
+        remote.rows = listOf(remoteQuestion(number = 1, text = "Neu vom Server", updatedAt = "2026-01-02T10:00:00+00:00"))
+
+        // When
+        val result = repository.sync()
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals(listOf(QuestionDto(number = 1, text = "Neu vom Server", points = 1)), local.questions.value)
+        assertEquals("2026-01-02T10:00:00+00:00", local.remoteCursor)
+    }
+
+    @Test
+    fun `sync removes questions the backend marked as deleted`() = runTest {
+        // Given
+        remote.rows = listOf(remoteQuestion(number = 1, text = "Weg", updatedAt = "2026-01-02T10:00:00+00:00", deleted = true))
+
+        // When
+        repository.sync()
+
+        // Then
+        assertEquals(emptyList(), local.questions.value)
+        assertEquals("2026-01-02T10:00:00+00:00", local.remoteCursor)
+    }
+
+    @Test
+    fun `sync only asks for changes after the stored cursor`() = runTest {
+        // Given
+        local.catalogVersion = 2
+        local.remoteCursor = "2026-01-02T10:00:00+00:00"
+        remote.rows = listOf(
+            remoteQuestion(number = 1, text = "Alt", updatedAt = "2026-01-01T10:00:00+00:00"),
+            remoteQuestion(number = 2, text = "Neu", updatedAt = "2026-01-03T10:00:00+00:00"),
+        )
+
+        // When
+        repository.sync()
+
+        // Then
+        assertEquals(listOf<String?>("2026-01-02T10:00:00+00:00"), remote.requestedSince)
+        assertEquals(listOf(QuestionDto(number = 2, text = "Neu", points = 1)), local.questions.value)
+        assertEquals("2026-01-03T10:00:00+00:00", local.remoteCursor)
+    }
+
+    @Test
+    fun `sync fetches all pages of changes`() = runTest {
+        // Given: more rows than fit one request
+        val count = OfflineFirstQuestionRepository.REMOTE_PAGE_SIZE + 5
+        remote.rows = (1..count).map { remoteQuestion(number = it, text = "Frage $it", updatedAt = "2026-01-02T10:00:00+00:00") }
+
+        // When
+        repository.sync()
+
+        // Then
+        assertEquals(count, local.questions.value.size)
+    }
+
+    @Test
+    fun `importing a new bundled catalog resets the cursor so the backend state is pulled again`() = runTest {
+        // Given
+        local.catalogVersion = 1
+        local.remoteCursor = "2026-01-05T10:00:00+00:00"
+        remote.rows = listOf(remoteQuestion(number = 1, text = "Vom Server", updatedAt = "2026-01-02T10:00:00+00:00"))
+
+        // When
+        repository.sync()
+
+        // Then: the bundled import wiped the cursor, so the older backend row was pulled and wins
+        assertEquals(listOf<String?>(null), remote.requestedSince)
+        assertEquals(listOf(QuestionDto(number = 1, text = "Vom Server", points = 1)), local.questions.value)
+    }
+
+    @Test
+    fun `unreachable backend fails the sync but keeps the imported questions`() = runTest {
+        // Given
+        remote.error = IllegalStateException("offline")
+
+        // When
+        val result = repository.sync()
+
+        // Then
+        assertTrue(result.isFailure)
+        assertEquals(listOf(QuestionDto(number = 1, text = "Erste Frage", points = 3)), local.questions.value)
+        assertEquals(null, local.remoteCursor)
     }
 
     @Test

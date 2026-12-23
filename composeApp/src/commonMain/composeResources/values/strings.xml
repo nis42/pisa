@@ -78,6 +78,8 @@
     <string name="question_detail_points">%1$d Punkte</string>
     <string name="question_detail_not_found">Frage %1$d gibt es nicht.</string>
     <string name="question_detail_load_error">Frage konnte nicht geladen werden.</string>
+    <string name="question_detail_refresh">Aktualisieren</string>
+    <string name="question_detail_refresh_error">Aktualisieren fehlgeschlagen. Prüfe deine Verbindung.</string>
 
     <!-- Answer -->
     <string name="answer_label">Deine Antwort</string>
@@ -88,5 +90,27 @@
 
     <!-- More -->
     <string name="more_title">Mehr</string>
-    <string name="more_placeholder">Weitere Inhalte folgen.</string>
+
+    <!-- Account -->
+    <string name="account_sign_in_title">Anmelden</string>
+    <string name="account_sign_up_title">Konto erstellen</string>
+    <string name="account_email">E-Mail</string>
+    <string name="account_password">Passwort</string>
+    <string name="account_show_password">Passwort anzeigen</string>
+    <string name="account_hide_password">Passwort verbergen</string>
+    <string name="account_sign_in">Anmelden</string>
+    <string name="account_sign_up">Registrieren</string>
+    <string name="account_switch_to_sign_up">Noch kein Konto? Registrieren</string>
+    <string name="account_switch_to_sign_in">Schon ein Konto? Anmelden</string>
+    <string name="account_confirmation_pending">Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link in der Mail und melde dich dann an.</string>
+    <string name="account_signed_in_as">Angemeldet als</string>
+    <string name="account_signed_in_sync_hint">Deine Antworten werden mit deinem Konto synchronisiert.</string>
+    <string name="account_sign_out">Abmelden</string>
+    <string name="account_error_invalid_credentials">E-Mail oder Passwort sind falsch.</string>
+    <string name="account_error_email_not_confirmed">Bitte bestätige zuerst deine E-Mail-Adresse.</string>
+    <string name="account_error_email_taken">Mit dieser E-Mail-Adresse gibt es schon ein Konto.</string>
+    <string name="account_error_weak_password">Das Passwort ist zu schwach (mindestens 6 Zeichen).</string>
+    <string name="account_error_invalid_input">Bitte gib eine gültige E-Mail-Adresse und ein Passwort ein.</string>
+    <string name="account_error_rate_limited">Zu viele Versuche. Bitte versuche es später noch einmal.</string>
+    <string name="account_error_unknown">Das hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.</string>
 </resources>

@@ -193,11 +193,13 @@ buildkonfig {
 
     defaultConfigs {
         buildConfigField(STRING, "API_BASE_URL", requireConfigValue("api.baseUrl"))
+        buildConfigField(STRING, "API_KEY", requireConfigValue("api.key"))
     }
 
     listOf("dev", "prod").forEach { flavor ->
         defaultConfigs(flavor) {
             buildConfigField(STRING, "API_BASE_URL", configValue("api.baseUrl.$flavor") ?: requireConfigValue("api.baseUrl"))
+            buildConfigField(STRING, "API_KEY", configValue("api.key.$flavor") ?: requireConfigValue("api.key"))
         }
     }
 }
