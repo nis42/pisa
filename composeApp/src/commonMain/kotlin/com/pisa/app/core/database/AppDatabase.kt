@@ -23,12 +23,15 @@ import com.pisa.app.feature.question.data.local.QuestionDto
  */
 @Database(
     entities = [QuestionDto::class, QuestionCatalogDto::class, AnswerDto::class],
-    version = 4,
+    version = 6,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
         // 2 → 3: new `answer` table.
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4, spec = AppDatabase.Migration3To4::class),
+        // 4 → 5: new `session` table and `question_catalog.remoteCursor` (nullable: null = pull everything).
+        AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6, spec = AppDatabase.Migration5To6::class),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -50,6 +53,10 @@ abstract class AppDatabase : RoomDatabase() {
             connection.execSQL("DELETE FROM question_catalog")
         }
     }
+
+    /** 5 → 6: the session moved from the `session` table to the platform's secure storage. */
+    @DeleteTable(tableName = "session")
+    class Migration5To6 : AutoMigrationSpec
 
     companion object {
         const val FILE_NAME: String = "pisa.db"

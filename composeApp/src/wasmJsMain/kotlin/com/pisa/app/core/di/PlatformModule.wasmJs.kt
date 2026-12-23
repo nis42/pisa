@@ -3,6 +3,8 @@ package com.pisa.app.core.di
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.web.WebWorkerSQLiteDriver
+import com.pisa.app.core.auth.LocalStorageSecretStore
+import com.pisa.app.core.auth.SecretStore
 import com.pisa.app.core.database.AppDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.js.Js
@@ -14,6 +16,9 @@ import org.w3c.dom.Worker
 actual class PlatformModule {
     @Single
     fun httpClientEngine(): HttpClientEngine = Js.create()
+
+    @Single
+    fun secretStore(): SecretStore = LocalStorageSecretStore()
 
     @Single
     fun databaseBuilder(): RoomDatabase.Builder<AppDatabase> =

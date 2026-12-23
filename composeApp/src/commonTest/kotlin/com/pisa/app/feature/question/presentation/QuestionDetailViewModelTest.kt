@@ -7,6 +7,8 @@ import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -50,7 +52,113 @@ class QuestionDetailViewModelTest {
         observeQuestion = ObserveQuestionUseCase(questions),
         observeAnswer = ObserveAnswerUseCase(answers),
         saveAnswer = SaveAnswerUseCase(answers),
+        syncQuestions = SyncQuestionsUseCase(questions),
+        syncAnswers = SyncAnswersUseCase(answers),
     )
+
+    @Test
+    fun `refresh syncs the questions and the answers`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(1, questions.syncCalls)
+        assertEquals(1, answers.syncCalls)
+        assertEquals(false, viewModel.uiState.value.isRefreshing)
+        assertEquals(false, viewModel.uiState.value.refreshFailed)
+    }
+
+    @Test
+    fun `is refreshing while the sync runs`() = runTest(testDispatcher) {
+        // Given
+        val gate = CompletableDeferred<Unit>()
+        questions.syncGate = gate
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(viewModel.uiState.value.isRefreshing)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(false, viewModel.uiState.value.isRefreshing)
+    }
+
+    @Test
+    fun `a refresh that is already running is not started twice`() = runTest(testDispatcher) {
+        // Given
+        val gate = CompletableDeferred<Unit>()
+        questions.syncGate = gate
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(1, questions.syncCalls)
+    }
+
+    @Test
+    fun `a failed question sync is reported and keeps the shown question`() = runTest(testDispatcher) {
+        // Given
+        questions.syncResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(viewModel.uiState.value.refreshFailed)
+        assertEquals(false, viewModel.uiState.value.isRefreshing)
+        assertEquals(question.toUiModel(), viewModel.uiState.value.question)
+    }
+
+    @Test
+    fun `a failed answer sync alone is not reported as a refresh failure`() = runTest(testDispatcher) {
+        // Given: unsynced answers are marked as pending where they are shown
+        answers.syncResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(false, viewModel.uiState.value.refreshFailed)
+    }
+
+    @Test
+    fun `a later successful refresh clears the failure`() = runTest(testDispatcher) {
+        // Given
+        questions.syncResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // When
+        questions.syncResult = Result.success(Unit)
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(false, viewModel.uiState.value.refreshFailed)
+    }
 
     @Test
     fun `starts loading the question from the route`() {

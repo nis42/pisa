@@ -8,5 +8,5 @@ import org.koin.core.annotation.Single
 @Module
 class ConfigModule {
     @Single
-    fun appConfig(): AppConfig = AppConfig(apiBaseUrl = BuildKonfig.API_BASE_URL)
+    fun appConfig(): AppConfig = AppConfig(apiBaseUrl = BuildKonfig.API_BASE_URL, apiKey = BuildKonfig.API_KEY)
 }

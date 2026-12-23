@@ -3,6 +3,8 @@ package com.pisa.app.core.di
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.pisa.app.core.auth.KeychainSecretStore
+import com.pisa.app.core.auth.SecretStore
 import com.pisa.app.core.database.AppDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
@@ -17,6 +19,9 @@ import platform.Foundation.NSUserDomainMask
 actual class PlatformModule {
     @Single
     fun httpClientEngine(): HttpClientEngine = Darwin.create()
+
+    @Single
+    fun secretStore(): SecretStore = KeychainSecretStore()
 
     @Single
     fun databaseBuilder(): RoomDatabase.Builder<AppDatabase> =

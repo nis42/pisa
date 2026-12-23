@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import com.pisa.app.feature.question.presentation.navigation.QuestionDetailRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,8 @@ class QuestionDetailViewModel(
     observeQuestion: ObserveQuestionUseCase,
     observeAnswer: ObserveAnswerUseCase,
     private val saveAnswer: SaveAnswerUseCase,
+    private val syncQuestions: SyncQuestionsUseCase,
+    private val syncAnswers: SyncAnswersUseCase,
 ) : ViewModel() {
 
     // Read directly because toRoute() needs an android.os.Bundle, which plain JVM unit tests don't have.
@@ -58,7 +62,24 @@ class QuestionDetailViewModel(
     fun onAction(action: QuestionDetailAction) {
         when (action) {
             is QuestionDetailAction.SaveAnswer -> save(action.text, action.leaveAfterwards)
+            QuestionDetailAction.Refresh -> refresh()
             QuestionDetailAction.CloseScreenHandled -> _uiState.update { it.copy(closeScreen = false) }
+        }
+    }
+
+    /**
+     * Pulls the questions and the user's answers from the backend. The screen observes the local database,
+     * so new data shows up by itself once it is stored. A refresh that is already running is not repeated.
+     * Only the question sync decides [QuestionDetailUiState.refreshFailed]: an answer that can't be synced
+     * is already marked as pending where it is shown.
+     */
+    private fun refresh() {
+        if (_uiState.value.isRefreshing) return
+        _uiState.update { it.copy(isRefreshing = true, refreshFailed = false) }
+        viewModelScope.launch {
+            val questionsResult = syncQuestions()
+            syncAnswers()
+            _uiState.update { it.copy(isRefreshing = false, refreshFailed = questionsResult.isFailure) }
         }
     }
 

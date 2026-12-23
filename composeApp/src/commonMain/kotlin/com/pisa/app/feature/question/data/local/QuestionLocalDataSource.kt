@@ -20,8 +20,20 @@ interface QuestionLocalDataSource {
     /** Version of the imported question catalog, or `null` if none was imported yet. */
     suspend fun getCatalogVersion(): Int?
 
-    /** Replaces all questions with [questions] and records [version]. */
+    /**
+     * Replaces all questions with [questions] and records [version]. Also forgets the remote cursor,
+     * since the replaced questions may be older than what the backend has.
+     */
     suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>)
+
+    /** `updated_at` of the newest question pulled from the backend, or `null` if nothing was pulled yet. */
+    suspend fun getRemoteCursor(): String?
+
+    /**
+     * Applies questions pulled from the backend: stores [upserts], removes [deletedNumbers] and records
+     * [cursor] as the position the next pull continues from.
+     */
+    suspend fun applyRemoteChanges(upserts: List<QuestionDto>, deletedNumbers: List<Int>, cursor: String)
 }
 
 @Single
@@ -34,4 +46,8 @@ class RoomQuestionLocalDataSource(
     override suspend fun getCatalogVersion(): Int? = dao.getCatalogVersion()
     override suspend fun replaceCatalog(version: Int, questions: List<QuestionDto>) =
         dao.replaceCatalog(version, questions)
+
+    override suspend fun getRemoteCursor(): String? = dao.getRemoteCursor()
+    override suspend fun applyRemoteChanges(upserts: List<QuestionDto>, deletedNumbers: List<Int>, cursor: String) =
+        dao.applyRemoteChanges(upserts, deletedNumbers, cursor)
 }

@@ -4,6 +4,7 @@ import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
@@ -36,6 +37,20 @@ class FakeAnswerRepository(
             questionNumbers.mapNotNull { all[it] }
         }
     }
+
+    var syncResult: Result<Unit> = Result.success(Unit)
+    var syncCalls: Int = 0
+        private set
+
+    override suspend fun sync(): Result<Unit> {
+        syncCalls++
+        return syncResult
+    }
+
+    /** Tests emit the results of "sync when signed in" here. */
+    val signedInSyncResults = MutableSharedFlow<Result<Unit>>()
+
+    override fun syncWhenSignedIn(): Flow<Result<Unit>> = signedInSyncResults
 
     /** Like the real repository: a successful save is stored locally as not yet synced. */
     override suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit> {

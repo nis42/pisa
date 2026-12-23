@@ -8,6 +8,9 @@ sealed interface QuestionDetailAction {
      */
     data class SaveAnswer(val text: String, val leaveAfterwards: Boolean = false) : QuestionDetailAction
 
+    /** Pull the latest question and answer from the backend (pull-to-refresh or the reload button). */
+    data object Refresh : QuestionDetailAction
+
     /** The screen has acted on [QuestionDetailUiState.closeScreen]. */
     data object CloseScreenHandled : QuestionDetailAction
 }

@@ -9,6 +9,8 @@ import com.pisa.app.core.sharedui.normalizeMarkdownText
  * screen can tell whether there are unsaved changes. [isAnswerSynced] is false while the saved answer
  * has not reached the backend yet. [closeScreen] asks the screen to navigate up (after save-and-leave).
  * [loadFailed] means the question or answer could not be read; what was loaded before stays visible.
+ * [isRefreshing] is true while the user's refresh runs; [refreshFailed] if it could not reach the backend
+ * (the stored question and answer stay as they were).
  */
 data class QuestionDetailUiState(
     val questionNumber: Int,
@@ -19,6 +21,8 @@ data class QuestionDetailUiState(
     val isSaving: Boolean = false,
     val saveFailed: Boolean = false,
     val loadFailed: Boolean = false,
+    val isRefreshing: Boolean = false,
+    val refreshFailed: Boolean = false,
     val closeScreen: Boolean = false,
 ) {
     /** Loaded, but there is no question with [questionNumber]. */

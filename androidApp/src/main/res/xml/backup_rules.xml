@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older (android:fullBackupContent): never back up the encrypted session tokens.
+     Their key lives in the Keystore and can't be restored on another device anyway. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="pisa_secrets.xml" />
+</full-backup-content>

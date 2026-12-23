@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -20,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,7 @@ import com.pisa.app.core.sharedui.toMarkdownText
 import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.designsystem.component.glassTopAppBarColors
 import com.pisa.app.core.navigation.LeaveGuard
+import com.pisa.app.core.platform.isTouchFirstPlatform
 import com.pisa.app.resources.Res
 import com.pisa.app.resources.answer_label
 import com.pisa.app.resources.answer_not_synced
@@ -54,10 +57,13 @@ import com.pisa.app.resources.answer_save
 import com.pisa.app.resources.answer_save_error
 import com.pisa.app.resources.answer_unsaved
 import com.pisa.app.resources.ic_arrow_back
+import com.pisa.app.resources.ic_refresh
 import com.pisa.app.resources.navigation_back
 import com.pisa.app.resources.question_detail_load_error
 import com.pisa.app.resources.question_detail_not_found
 import com.pisa.app.resources.question_detail_points
+import com.pisa.app.resources.question_detail_refresh
+import com.pisa.app.resources.question_detail_refresh_error
 import com.pisa.app.resources.question_detail_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -191,42 +197,93 @@ fun QuestionDetailScreen(
                         )
                     }
                 },
+                actions = {
+                    // Touch screens pull to refresh instead; see RefreshContainer below.
+                    if (!isTouchFirstPlatform) {
+                        ReloadButton(isRefreshing = state.isRefreshing, onClick = { onAction(QuestionDetailAction.Refresh) })
+                    }
+                },
             )
         },
     ) { innerPadding ->
         val question = state.question
-        when {
-            state.isLoading -> CenteredBox(Modifier.padding(innerPadding)) { CircularProgressIndicator() }
-            question == null && state.loadFailed -> CenteredBox(Modifier.padding(innerPadding)) {
-                Text(stringResource(Res.string.question_detail_load_error))
+        RefreshContainer(
+            pullToRefresh = isTouchFirstPlatform,
+            isRefreshing = state.isRefreshing,
+            onRefresh = { onAction(QuestionDetailAction.Refresh) },
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            when {
+                state.isLoading -> CenteredBox { CircularProgressIndicator() }
+                question == null && state.loadFailed -> CenteredBox {
+                    Text(stringResource(Res.string.question_detail_load_error))
+                }
+                question == null -> CenteredBox {
+                    Text(stringResource(Res.string.question_detail_not_found, state.questionNumber))
+                }
+                else -> Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    QuestionText(question = question)
+                    AnswerEditor(
+                        editor = editor,
+                        state = state,
+                        hasUnsavedChanges = hasUnsavedChanges,
+                        onSave = { onAction(QuestionDetailAction.SaveAnswer(draftMarkdown)) },
+                    )
+                }
             }
-            question == null -> CenteredBox(Modifier.padding(innerPadding)) {
-                Text(stringResource(Res.string.question_detail_not_found, state.questionNumber))
-            }
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                QuestionText(question = question)
-                AnswerEditor(
-                    editor = editor,
-                    state = state,
-                    hasUnsavedChanges = hasUnsavedChanges,
-                    onSave = { onAction(QuestionDetailAction.SaveAnswer(draftMarkdown)) },
-                )
-            }
+        }
+    }
+}
+
+/**
+ * Wraps the content in pull-to-refresh on touch platforms. The content must scroll vertically for the
+ * gesture to start; elsewhere (desktop, web) it is just a box, and the reload button does the job.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RefreshContainer(
+    pullToRefresh: Boolean,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (pullToRefresh) {
+        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = modifier) { content() }
+    } else {
+        Box(modifier = modifier) { content() }
+    }
+}
+
+/** Reload icon for the top app bar; shows a small spinner and ignores clicks while refreshing. */
+@Composable
+private fun ReloadButton(isRefreshing: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = !isRefreshing) {
+        if (isRefreshing) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                painter = painterResource(Res.drawable.ic_refresh),
+                contentDescription = stringResource(Res.string.question_detail_refresh),
+            )
         }
     }
 }
 
 @Composable
 private fun CenteredBox(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+    // Scrollable (if only by a little) so that pull-to-refresh also works on these placeholder states.
+    Box(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
 
 @Composable
@@ -278,6 +335,7 @@ private fun AnswerEditor(
             }
             if (state.saveFailed) ErrorText(stringResource(Res.string.answer_save_error))
             if (state.loadFailed) ErrorText(stringResource(Res.string.question_detail_load_error))
+            if (state.refreshFailed) ErrorText(stringResource(Res.string.question_detail_refresh_error))
         }
     }
 }

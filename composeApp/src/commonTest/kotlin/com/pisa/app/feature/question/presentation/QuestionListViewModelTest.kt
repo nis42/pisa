@@ -5,7 +5,9 @@ import app.cash.turbine.test
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
+import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -41,9 +43,12 @@ class QuestionListViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private val answers = FakeAnswerRepository()
+
     private fun viewModel(repository: FakeQuestionRepository) = QuestionListViewModel(
         getPagedQuestions = GetPagedQuestionsUseCase(repository),
         syncQuestions = SyncQuestionsUseCase(repository),
+        syncAnswers = SyncAnswersUseCase(answers),
     )
 
     @Test
@@ -57,6 +62,20 @@ class QuestionListViewModelTest {
 
         // Then
         assertEquals(1, repository.syncCalls)
+        assertEquals(QuestionListUiState(), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `syncs the answers on start and a failure is not shown as a sync error`() = runTest(testDispatcher) {
+        // Given
+        answers.syncResult = Result.failure(IllegalStateException("offline"))
+
+        // When
+        val viewModel = viewModel(FakeQuestionRepository())
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(1, answers.syncCalls)
         assertEquals(QuestionListUiState(), viewModel.uiState.value)
     }
 
