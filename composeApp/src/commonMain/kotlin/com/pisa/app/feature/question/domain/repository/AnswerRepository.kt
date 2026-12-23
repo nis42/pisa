@@ -1,9 +1,10 @@
 package com.pisa.app.feature.question.domain.repository
 
 import com.pisa.app.feature.question.domain.entity.Answer
+import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import kotlinx.coroutines.flow.Flow
 
-/** Domain contract for the user's answers; implemented in the data layer. */
+/** Domain contract for the user's answers and other users' published answers; implemented in the data layer. */
 interface AnswerRepository {
     /** Emits the stored answer to the question with [questionNumber], or `null` if there is none yet. */
     fun observeAnswer(questionNumber: Int): Flow<Answer?>
@@ -12,10 +13,12 @@ interface AnswerRepository {
     fun observeAnswers(questionNumbers: List<Int>): Flow<List<Answer>>
 
     /**
-     * Stores [text] as the answer to the question with [questionNumber]. Saved locally first and marked
-     * for sync; a failure means the local save failed, not that the sync failed.
+     * Stores [text] as the answer to the question with [questionNumber]. [publish] is the author's choice:
+     * the new status follows [AnswerStatus.afterAuthorSave][com.pisa.app.feature.question.domain.entity.AnswerStatus.Companion.afterAuthorSave]
+     * (private, or kept / back to review). Saved locally first and marked for sync; a failure means the local
+     * save failed, not that the sync failed.
      */
-    suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit>
+    suspend fun saveAnswer(questionNumber: Int, text: String, publish: Boolean): Result<Unit>
 
     /**
      * Pushes answers that are not synced yet and pulls the user's answers from the backend. Does nothing
@@ -28,4 +31,13 @@ interface AnswerRepository {
      * each result. Never completes; collect it for as long as answers should be kept in sync.
      */
     fun syncWhenSignedIn(): Flow<Result<Unit>>
+
+    /**
+     * Emits other users' published answers to the question as last pulled, newest first. The signed-in
+     * user's own answer is never part of it.
+     */
+    fun observePublishedAnswers(questionNumber: Int): Flow<List<PublishedAnswer>>
+
+    /** Pulls the published answers to the question; on failure the cached ones stay as they are. */
+    suspend fun syncPublishedAnswers(questionNumber: Int): Result<Unit>
 }

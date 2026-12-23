@@ -2,13 +2,17 @@ package com.pisa.app.feature.auth.presentation
 
 import com.pisa.app.feature.auth.domain.entity.AuthError
 import com.pisa.app.feature.auth.domain.entity.AuthException
+import com.pisa.app.feature.auth.domain.entity.Profile
 import com.pisa.app.feature.auth.domain.entity.SignUpResult
 import com.pisa.app.feature.auth.domain.entity.User
+import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
 import com.pisa.app.feature.auth.domain.usecase.ObserveUserUseCase
+import com.pisa.app.feature.auth.domain.usecase.SaveProfileUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignInUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignOutUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignUpUseCase
 import com.pisa.app.feature.auth.fake.FakeAuthRepository
+import com.pisa.app.feature.auth.fake.FakeProfileRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +35,7 @@ class AccountViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository = FakeAuthRepository()
+    private val profiles = FakeProfileRepository()
 
     @BeforeTest
     fun setUp() {
@@ -44,10 +49,17 @@ class AccountViewModelTest {
 
     private fun viewModel() = AccountViewModel(
         observeUser = ObserveUserUseCase(repository),
+        observeProfile = ObserveProfileUseCase(profiles),
         signIn = SignInUseCase(repository),
         signUp = SignUpUseCase(repository),
         signOut = SignOutUseCase(repository),
+        saveProfile = SaveProfileUseCase(profiles),
     )
+
+    private fun signedInWithProfile(profile: Profile) {
+        repository.user.value = User(id = "user-1", email = "nils@example.com")
+        profiles.profile.value = profile
+    }
 
     private fun AccountViewModel.enter(email: String = "nils@example.com", password: String = "geheim") {
         onAction(AccountAction.EmailChanged(email))
@@ -239,5 +251,147 @@ class AccountViewModelTest {
         assertEquals(1, repository.signOutCalls)
         assertFalse(viewModel.uiState.value.isSignedIn)
         assertNull(viewModel.uiState.value.userEmail)
+    }
+
+    // --- Profile ---
+
+    @Test
+    fun `shows the saved profile in the form`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile(displayName = "Nils", publishAnswersByDefault = true, isSynced = true))
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertEquals("Nils", state.displayNameInput)
+        assertTrue(state.publishByDefaultInput)
+        assertFalse(state.hasProfileChanges)
+    }
+
+    @Test
+    fun `saving the profile stores the name and the default and shows it as not yet synced`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("  Nils "))
+        viewModel.onAction(AccountAction.PublishByDefaultChanged(true))
+        assertTrue(viewModel.uiState.value.hasProfileChanges)
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then: the use case trims the name
+        assertEquals(listOf<Pair<String?, Boolean>>("Nils" to true), profiles.saved)
+        val state = viewModel.uiState.value
+        assertFalse(state.hasProfileChanges)
+        assertFalse(state.isProfileSynced)
+        assertFalse(state.isSavingProfile)
+        assertNull(state.profileError)
+    }
+
+    @Test
+    fun `a too short display name is rejected without saving`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("N"))
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(ProfileError.INVALID_DISPLAY_NAME, viewModel.uiState.value.profileError)
+        assertTrue(profiles.saved.isEmpty())
+    }
+
+    @Test
+    fun `a failed profile save shows the error and keeps the input`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        profiles.saveResult = Result.failure(IllegalStateException("disk full"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("Nils"))
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertEquals(ProfileError.SAVE_FAILED, state.profileError)
+        assertEquals("Nils", state.displayNameInput)
+    }
+
+    @Test
+    fun `editing the profile clears the error`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(AccountAction.DisplayNameChanged("N"))
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("Ni"))
+
+        // Then
+        assertNull(viewModel.uiState.value.profileError)
+    }
+
+    @Test
+    fun `nothing is saved without changes`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile(displayName = "Nils", publishAnswersByDefault = false, isSynced = true))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(profiles.saved.isEmpty())
+    }
+
+    @Test
+    fun `a synced profile does not overwrite what the user is typing`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(AccountAction.DisplayNameChanged("Nils"))
+
+        // When: a sync brings another name from a different device
+        profiles.profile.value = Profile(displayName = "Anni", publishAnswersByDefault = false, isSynced = true)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals("Nils", viewModel.uiState.value.displayNameInput)
+        assertEquals("Anni", viewModel.uiState.value.savedDisplayName)
+    }
+
+    @Test
+    fun `a synced profile fills an untouched form`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        profiles.profile.value = Profile(displayName = "Anni", publishAnswersByDefault = true, isSynced = true)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals("Anni", viewModel.uiState.value.displayNameInput)
+        assertTrue(viewModel.uiState.value.publishByDefaultInput)
     }
 }

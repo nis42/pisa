@@ -1,7 +1,9 @@
 package com.pisa.app.feature.question.di
 
 import com.pisa.app.core.database.AppDatabase
+import com.pisa.app.feature.auth.domain.repository.ProfileRepository
 import com.pisa.app.feature.question.data.local.AnswerDao
+import com.pisa.app.feature.question.data.local.PublishedAnswerDao
 import com.pisa.app.feature.question.data.local.QuestionDao
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import com.pisa.app.feature.question.domain.repository.QuestionRepository
@@ -9,10 +11,12 @@ import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersWhenSignedInUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Factory
@@ -35,6 +39,9 @@ class QuestionModule {
 
     @Single
     fun answerDao(database: AppDatabase): AnswerDao = database.answerDao()
+
+    @Single
+    fun publishedAnswerDao(database: AppDatabase): PublishedAnswerDao = database.publishedAnswerDao()
 
     // Domain
     @Factory
@@ -65,5 +72,14 @@ class QuestionModule {
         SyncAnswersWhenSignedInUseCase(repository)
 
     @Factory
-    fun saveAnswerUseCase(repository: AnswerRepository): SaveAnswerUseCase = SaveAnswerUseCase(repository)
+    fun saveAnswerUseCase(repository: AnswerRepository, profiles: ProfileRepository): SaveAnswerUseCase =
+        SaveAnswerUseCase(repository, profiles)
+
+    @Factory
+    fun observePublishedAnswersUseCase(repository: AnswerRepository): ObservePublishedAnswersUseCase =
+        ObservePublishedAnswersUseCase(repository)
+
+    @Factory
+    fun syncPublishedAnswersUseCase(repository: AnswerRepository): SyncPublishedAnswersUseCase =
+        SyncPublishedAnswersUseCase(repository)
 }

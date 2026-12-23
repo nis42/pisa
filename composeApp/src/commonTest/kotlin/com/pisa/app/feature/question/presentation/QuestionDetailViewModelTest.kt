@@ -2,12 +2,19 @@ package com.pisa.app.feature.question.presentation
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.pisa.app.feature.auth.domain.entity.Profile
+import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
+import com.pisa.app.feature.auth.fake.FakeProfileRepository
 import com.pisa.app.feature.question.domain.entity.Answer
+import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
+import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
@@ -23,6 +30,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -35,6 +43,22 @@ class QuestionDetailViewModelTest {
     private val question = Question(number = 1, text = "Erste Frage", points = 3)
     private val questions = FakeQuestionRepository(initial = listOf(question))
     private val answers = FakeAnswerRepository()
+    private val profiles = FakeProfileRepository()
+
+    private val namedProfile = Profile(displayName = "Nils", publishAnswersByDefault = false, isSynced = true)
+
+    private fun answer(
+        text: String = "Notiz",
+        status: AnswerStatus = AnswerStatus.PRIVATE,
+        rejectionReason: String? = null,
+    ) = Answer(
+        questionNumber = 1,
+        text = text,
+        updatedAt = Instant.fromEpochMilliseconds(0),
+        isSynced = true,
+        status = status,
+        rejectionReason = rejectionReason,
+    )
 
     @BeforeTest
     fun setUp() {
@@ -51,13 +75,16 @@ class QuestionDetailViewModelTest {
         savedStateHandle = SavedStateHandle(mapOf("number" to number)),
         observeQuestion = ObserveQuestionUseCase(questions),
         observeAnswer = ObserveAnswerUseCase(answers),
-        saveAnswer = SaveAnswerUseCase(answers),
+        observeProfile = ObserveProfileUseCase(profiles),
+        observePublishedAnswers = ObservePublishedAnswersUseCase(answers),
+        saveAnswer = SaveAnswerUseCase(answers, profiles),
         syncQuestions = SyncQuestionsUseCase(questions),
         syncAnswers = SyncAnswersUseCase(answers),
+        syncPublishedAnswers = SyncPublishedAnswersUseCase(answers),
     )
 
     @Test
-    fun `refresh syncs the questions and the answers`() = runTest(testDispatcher) {
+    fun `refresh syncs the questions and the answers and the published answers`() = runTest(testDispatcher) {
         // Given
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -66,9 +93,10 @@ class QuestionDetailViewModelTest {
         viewModel.onAction(QuestionDetailAction.Refresh)
         advanceUntilIdle()
 
-        // Then
+        // Then: once on start, once for the refresh
         assertEquals(1, questions.syncCalls)
         assertEquals(1, answers.syncCalls)
+        assertEquals(listOf(1, 1), answers.syncedPublished)
         assertEquals(false, viewModel.uiState.value.isRefreshing)
         assertEquals(false, viewModel.uiState.value.refreshFailed)
     }
@@ -377,7 +405,7 @@ class QuestionDetailViewModelTest {
     @Test
     fun `a draft that only differs by trailing whitespace has no unsaved changes`() {
         // Given
-        val state = QuestionDetailUiState(questionNumber = 1, isLoading = false, answer = "Hallo")
+        val state = QuestionDetailUiState(questionNumber = 1, isLoading = false, answer = "Hallo", isEditing = true)
 
         // Then
         assertEquals(false, state.hasUnsavedChanges("Hallo "))
@@ -388,9 +416,306 @@ class QuestionDetailViewModelTest {
     @Test
     fun `a restored draft has no unsaved changes while the answer is still loading`() {
         // Given
-        val state = QuestionDetailUiState(questionNumber = 1, isLoading = true)
+        val state = QuestionDetailUiState(questionNumber = 1, isLoading = true, isEditing = true)
 
         // Then
         assertEquals(false, state.hasUnsavedChanges("Notiz"))
+    }
+
+    @Test
+    fun `there are no unsaved changes outside the editor`() {
+        // Given
+        val state = QuestionDetailUiState(questionNumber = 1, isLoading = false, answer = "Hallo")
+
+        // Then
+        assertEquals(false, state.hasUnsavedChanges("Hallo Welt"))
+    }
+
+    // --- View and edit mode ---
+
+    @Test
+    fun `the own answer starts in view mode and can be edited and cancelled`() = runTest(testDispatcher) {
+        // Given
+        answers.answers.value = mapOf(1 to answer())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.hasAnswer)
+        assertFalse(viewModel.uiState.value.isEditing)
+
+        // When / Then
+        viewModel.onAction(QuestionDetailAction.StartEditing)
+        assertTrue(viewModel.uiState.value.isEditing)
+        viewModel.onAction(QuestionDetailAction.CancelEditing)
+        assertFalse(viewModel.uiState.value.isEditing)
+        assertTrue(answers.saved.isEmpty())
+    }
+
+    @Test
+    fun `without an answer there is nothing to show yet`() = runTest(testDispatcher) {
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then: the screen offers to write one
+        assertFalse(viewModel.uiState.value.hasAnswer)
+        assertFalse(viewModel.uiState.value.isEditing)
+    }
+
+    @Test
+    fun `a successful save leaves the editor`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.StartEditing)
+
+        // When
+        viewModel.onAction(QuestionDetailAction.SaveAnswer("Fliegenpilz"))
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertFalse(state.isEditing)
+        assertTrue(state.hasAnswer)
+        assertEquals("Fliegenpilz", state.answer)
+    }
+
+    @Test
+    fun `a failed save stays in the editor`() = runTest(testDispatcher) {
+        // Given
+        answers.saveResult = Result.failure(IllegalStateException("disk full"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.StartEditing)
+
+        // When
+        viewModel.onAction(QuestionDetailAction.SaveAnswer("Fliegenpilz"))
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(viewModel.uiState.value.isEditing)
+        assertTrue(viewModel.uiState.value.saveFailed)
+    }
+
+    // --- Publication status ---
+
+    @Test
+    fun `shows the status and the rejection reason of the own answer`() = runTest(testDispatcher) {
+        // Given
+        answers.answers.value = mapOf(1 to answer(status = AnswerStatus.REJECTED, rejectionReason = "Zu ungenau"))
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertEquals(AnswerStatus.REJECTED, state.answerStatus)
+        assertEquals("Zu ungenau", state.rejectionReason)
+    }
+
+    @Test
+    fun `shows that the approved version stays online while a revision is reviewed`() = runTest(testDispatcher) {
+        // Given
+        answers.answers.value = mapOf(1 to answer(text = "Neu", status = AnswerStatus.IN_REVIEW).copy(publishedText = "Alt"))
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(viewModel.uiState.value.hasOlderPublishedVersion)
+    }
+
+    @Test
+    fun `signed out the answer cannot be published`() = runTest(testDispatcher) {
+        // Given
+        answers.answers.value = mapOf(1 to answer())
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertFalse(state.isSignedIn)
+        assertFalse(state.canPublish)
+    }
+
+    @Test
+    fun `without a display name the answer cannot be published`() = runTest(testDispatcher) {
+        // Given
+        profiles.profile.value = Profile.Empty
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertTrue(state.isSignedIn)
+        assertFalse(state.canPublish)
+    }
+
+    @Test
+    fun `saving with publish submits the answer for review`() = runTest(testDispatcher) {
+        // Given
+        profiles.profile.value = namedProfile
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.StartEditing)
+
+        // When
+        viewModel.onAction(QuestionDetailAction.SaveAnswer("Fliegenpilz", publish = true))
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(true), answers.savedPublish)
+        val state = viewModel.uiState.value
+        assertEquals(AnswerStatus.IN_REVIEW, state.answerStatus)
+        assertFalse(state.isEditing)
+        assertFalse(state.saveFailed)
+    }
+
+    @Test
+    fun `saving without publish makes a published answer private`() = runTest(testDispatcher) {
+        // Given
+        answers.answers.value = mapOf(1 to answer(status = AnswerStatus.PUBLISHED))
+        profiles.profile.value = namedProfile
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.SaveAnswer("Notiz", publish = false))
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(false), answers.savedPublish)
+        assertEquals(AnswerStatus.PRIVATE, viewModel.uiState.value.answerStatus)
+    }
+
+    @Test
+    fun `publishing without a display name fails and stays in the editor`() = runTest(testDispatcher) {
+        // Given
+        profiles.profile.value = Profile.Empty
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.StartEditing)
+
+        // When
+        viewModel.onAction(QuestionDetailAction.SaveAnswer("Fliegenpilz", publish = true))
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(answers.saved.isEmpty())
+        assertTrue(viewModel.uiState.value.saveFailed)
+        assertTrue(viewModel.uiState.value.isEditing)
+    }
+
+    @Test
+    fun `the editor starts with the publish default for a new answer`() = runTest(testDispatcher) {
+        // Given
+        profiles.profile.value = namedProfile.copy(publishAnswersByDefault = true)
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(viewModel.uiState.value.initialPublish)
+    }
+
+    @Test
+    fun `the publish default needs a display name`() = runTest(testDispatcher) {
+        // Given
+        profiles.profile.value = Profile(displayName = null, publishAnswersByDefault = true, isSynced = true)
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.uiState.value.initialPublish)
+    }
+
+    @Test
+    fun `the editor starts with the saved choice for an existing answer`() {
+        // Given
+        val inReview = QuestionDetailUiState(questionNumber = 1, hasAnswer = true, answerStatus = AnswerStatus.IN_REVIEW)
+        val private = QuestionDetailUiState(questionNumber = 1, hasAnswer = true, publishByDefault = true, displayName = "Nils")
+
+        // Then
+        assertTrue(inReview.initialPublish)
+        assertFalse(private.initialPublish)
+    }
+
+    @Test
+    fun `changing only the publish choice is an unsaved change`() {
+        // Given
+        val state = QuestionDetailUiState(questionNumber = 1, isLoading = false, isEditing = true, hasAnswer = true, answer = "Notiz")
+
+        // Then
+        assertFalse(state.hasUnsavedChanges("Notiz", draftPublish = false))
+        assertTrue(state.hasUnsavedChanges("Notiz", draftPublish = true))
+    }
+
+    // --- Other users' published answers ---
+
+    @Test
+    fun `pulls and shows the published answers of other users`() = runTest(testDispatcher) {
+        // Given
+        answers.publishedAnswers.value = mapOf(
+            1 to listOf(
+                PublishedAnswer(1, authorId = "user-2", authorName = "Anni", text = "Antwort", updatedAt = Instant.fromEpochMilliseconds(0)),
+            ),
+        )
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(1), answers.syncedPublished)
+        assertEquals(
+            listOf(PublishedAnswerUiModel(authorId = "user-2", authorName = "Anni", text = "Antwort")),
+            viewModel.uiState.value.publishedAnswers,
+        )
+        assertFalse(viewModel.uiState.value.publishedAnswersFailed)
+    }
+
+    @Test
+    fun `a failed pull keeps the cached published answers and reports the failure`() = runTest(testDispatcher) {
+        // Given
+        answers.syncPublishedResult = Result.failure(IllegalStateException("offline"))
+        answers.publishedAnswers.value = mapOf(
+            1 to listOf(
+                PublishedAnswer(1, authorId = "user-2", authorName = "Anni", text = "Antwort", updatedAt = Instant.fromEpochMilliseconds(0)),
+            ),
+        )
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertTrue(state.publishedAnswersFailed)
+        assertEquals(1, state.publishedAnswers.size)
+        assertFalse(state.refreshFailed)
+    }
+
+    @Test
+    fun `a successful refresh clears the published answers failure`() = runTest(testDispatcher) {
+        // Given
+        answers.syncPublishedResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        answers.syncPublishedResult = Result.success(Unit)
+        viewModel.onAction(QuestionDetailAction.Refresh)
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.uiState.value.publishedAnswersFailed)
     }
 }

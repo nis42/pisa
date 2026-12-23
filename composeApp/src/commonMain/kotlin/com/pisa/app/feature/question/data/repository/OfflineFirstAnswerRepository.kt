@@ -8,11 +8,14 @@ import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.AnswerLocalDataSource
 import com.pisa.app.feature.question.data.mapper.toDto
 import com.pisa.app.feature.question.data.mapper.toEntity
-import com.pisa.app.feature.question.data.mapper.toRemoteDto
+import com.pisa.app.feature.question.data.mapper.toPushDto
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDataSource
 import com.pisa.app.feature.question.domain.entity.Answer
+import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -30,6 +33,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * [sync] needs a signed-in user: signed out, answers just stay on the device and are pushed after the
  * next sign-in. Local answers belong to whoever signs in next (there is no per-account local copy yet).
+ *
+ * Other users' published answers are cached per question and only pulled ([syncPublishedAnswers]).
  */
 @Single
 class OfflineFirstAnswerRepository(
@@ -47,20 +52,41 @@ class OfflineFirstAnswerRepository(
     override fun observeAnswers(questionNumbers: List<Int>): Flow<List<Answer>> =
         local.observeAnswers(questionNumbers).map { answers -> answers.map { it.toEntity() } }
 
-    override suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit> = suspendRunCatching {
-        local.upsert(
-            AnswerDto(
-                questionNumber = questionNumber,
-                text = text,
-                updatedAtMillis = clock.now().toEpochMilliseconds(),
-                syncStatus = SyncStatus.PENDING,
-            ),
-        )
-        // Best effort and bounded, so saving offline or on a bad connection doesn't hang the caller.
-        if (withTimeoutOrNull(SAVE_SYNC_TIMEOUT) { sync() } == null) {
-            AppLog.warn(TAG, "sync after save took longer than $SAVE_SYNC_TIMEOUT, the answer stays pending")
+    override suspend fun saveAnswer(questionNumber: Int, text: String, publish: Boolean): Result<Unit> =
+        suspendRunCatching {
+            val current = local.get(questionNumber)?.toEntity()
+            val status = AnswerStatus.afterAuthorSave(current, text, publish)
+            local.upsert(
+                AnswerDto(
+                    questionNumber = questionNumber,
+                    text = text,
+                    updatedAtMillis = clock.now().toEpochMilliseconds(),
+                    syncStatus = SyncStatus.PENDING,
+                    status = status,
+                    // The reason belongs to the rejected version; any change by the author drops it.
+                    rejectionReason = current?.rejectionReason?.takeIf { status == AnswerStatus.REJECTED },
+                    // Like the backend: the approved version stays online during review, private takes it offline.
+                    publishedText = current?.publishedText?.takeIf { status != AnswerStatus.PRIVATE },
+                ),
+            )
+            // Best effort and bounded, so saving offline or on a bad connection doesn't hang the caller.
+            if (withTimeoutOrNull(SAVE_SYNC_TIMEOUT) { sync() } == null) {
+                AppLog.warn(TAG, "sync after save took longer than $SAVE_SYNC_TIMEOUT, the answer stays pending")
+            }
         }
-    }
+
+    // The backend already leaves out the caller's own answer; filtering here too keeps it out when the
+    // cache was pulled signed out or by another account.
+    override fun observePublishedAnswers(questionNumber: Int): Flow<List<PublishedAnswer>> =
+        combine(local.observePublishedAnswers(questionNumber), sessions.observe()) { answers, session ->
+            answers.filter { it.authorId != session?.userId }.map { it.toEntity() }
+        }
+
+    override suspend fun syncPublishedAnswers(questionNumber: Int): Result<Unit> = suspendRunCatching {
+        val answers = remote.fetchPublished(questionNumber)
+        local.replacePublishedAnswers(questionNumber, answers.map { it.toDto(questionNumber) })
+        AppLog.info(TAG, "pulled ${answers.size} published answer(s) to question $questionNumber")
+    }.onFailure { AppLog.warn(TAG, "pulling published answers to question $questionNumber failed", it) }
 
     override suspend fun sync(): Result<Unit> = suspendRunCatching {
         val userId = sessions.get()?.userId
@@ -86,7 +112,7 @@ class OfflineFirstAnswerRepository(
         val pending = local.getPending()
         if (pending.isEmpty()) return
         AppLog.info(TAG, "pushing ${pending.size} pending answer(s)")
-        remote.push(pending.map { it.toRemoteDto(userId) })
+        remote.push(pending.map { it.toPushDto(userId) })
         pending.forEach { local.markSynced(it) }
     }
 

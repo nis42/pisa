@@ -27,6 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.feature.auth.presentation.navigation.AccountSection
+import com.pisa.app.feature.auth.presentation.navigation.ProfileSyncEffect
 import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
 import com.pisa.app.feature.dashboard.presentation.navigation.dashboardScreen
 import com.pisa.app.feature.learn.presentation.navigation.learnGraph
@@ -51,6 +52,7 @@ fun AppNavigation(
     navController: NavHostController = rememberNavController(),
 ) {
     AnswerSyncEffect()
+    ProfileSyncEffect()
     val leaveGuard = remember { LeaveGuard() }
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
 

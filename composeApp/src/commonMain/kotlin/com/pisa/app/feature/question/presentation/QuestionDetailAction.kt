@@ -2,13 +2,24 @@ package com.pisa.app.feature.question.presentation
 
 /** User-originated intents handled by [QuestionDetailViewModel.onAction]. */
 sealed interface QuestionDetailAction {
-    /**
-     * Stores [text] (Markdown) as the answer to the shown question. With [leaveAfterwards], the screen
-     * is closed once the answer is saved; on failure it stays open and shows the error.
-     */
-    data class SaveAnswer(val text: String, val leaveAfterwards: Boolean = false) : QuestionDetailAction
+    /** Opens the editor for the own answer (writes a new one if there is none yet). */
+    data object StartEditing : QuestionDetailAction
 
-    /** Pull the latest question and answer from the backend (pull-to-refresh or the reload button). */
+    /** Leaves the editor without saving; the screen drops its draft. */
+    data object CancelEditing : QuestionDetailAction
+
+    /**
+     * Stores [text] (Markdown) as the answer to the shown question, submitted for publication if [publish],
+     * and leaves the editor. With [leaveAfterwards], the screen is closed once the answer is saved; on
+     * failure it stays open in the editor and shows the error.
+     */
+    data class SaveAnswer(
+        val text: String,
+        val publish: Boolean = false,
+        val leaveAfterwards: Boolean = false,
+    ) : QuestionDetailAction
+
+    /** Pull the latest question, answers and published answers from the backend. */
     data object Refresh : QuestionDetailAction
 
     /** The screen has acted on [QuestionDetailUiState.closeScreen]. */
