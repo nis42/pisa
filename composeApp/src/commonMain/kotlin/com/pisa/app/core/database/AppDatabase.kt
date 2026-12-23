@@ -33,7 +33,7 @@ import com.pisa.app.feature.question.data.local.QuestionDto
         PublishedAnswerDto::class,
         ProfileDto::class,
     ],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
         // 2 → 3: new `answer` table.
@@ -47,6 +47,9 @@ import com.pisa.app.feature.question.data.local.QuestionDto
         AutoMigration(from = 6, to = 7),
         // 7 → 8: `answer.publishedText`, the approved version that stays online while a revision is reviewed.
         AutoMigration(from = 7, to = 8),
+        // 8 → 9: answers per account, primary key (ownerId, questionNumber). Existing answers become guest answers
+        // (ownerId ''), which the signed-in account adopts on its next sync.
+        AutoMigration(from = 8, to = 9),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)

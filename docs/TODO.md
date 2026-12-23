@@ -26,11 +26,6 @@ Stand: Die Bestätigungsmail führt nach dem Klick auf die "Site URL" des Supaba
 - [ ] Auth-Einstellungen (Site URL, Redirect URLs, Passwort-Mindestlänge, E-Mail-Vorlagen) bewusst festlegen
       und dokumentieren.
 
-## Synchronisierung
-
-- [ ] Konto-Wechsel auf demselben Gerät: Lokale Antworten gehören dem nächsten Konto, das sich anmeldet.
-      Entweder beim Abmelden löschen (nach einem letzten Push) oder pro Konto speichern.
-
 ## Sicherer Speicher
 
 - [ ] Windows: Session mit DPAPI schützen. Linux: libsecret. Bisher liegt dort eine Datei, die nur der Besitzer lesen darf
@@ -107,5 +102,5 @@ aber nicht abgestimmt.
 ## Aufräumen
 
 - [ ] Auth-Use-Cases in eine Datei pro Klasse aufteilen (`AuthUseCases.kt`), wie im Rest des Projekts.
-- [ ] Alle Unit-Tests laufen lassen, bevor committet wird: `./gradlew :composeApp:allTests :composeApp:testAndroidHostTest`.
-      Die neuen Tests sind bisher nur kompiliert, nicht ausgeführt.
+- [ ] Room-Migrationstests: `room-testing` (MigrationTestHelper) einbinden und die Auto-Migrationen prüfen,
+      v. a. 8 → 9 (neuer Primärschlüssel für `answer`).

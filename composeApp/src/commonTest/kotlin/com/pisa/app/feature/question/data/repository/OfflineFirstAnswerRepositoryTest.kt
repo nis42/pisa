@@ -33,12 +33,40 @@ class OfflineFirstAnswerRepositoryTest {
     private val sessions = FakeSessionStore()
     private val repository = OfflineFirstAnswerRepository(local, remote, sessions, clock)
 
-    private fun signIn() {
-        sessions.session.value = AuthSession(accessToken = "token", refreshToken = "refresh", userId = "user-1", email = null)
+    private val user = "user-1"
+    private val guest = AnswerDto.GUEST_OWNER
+
+    private fun signIn(userId: String = user) {
+        sessions.session.value = AuthSession(accessToken = "token", refreshToken = "refresh", userId = userId, email = null)
     }
 
+    private fun signOut() {
+        sessions.session.value = null
+    }
+
+    /** A local answer of [owner]. */
+    private fun row(
+        number: Int,
+        text: String,
+        updatedAtMillis: Long,
+        syncStatus: SyncStatus,
+        owner: String,
+        status: AnswerStatus = AnswerStatus.PRIVATE,
+        rejectionReason: String? = null,
+        publishedText: String? = null,
+    ) = AnswerDto(
+        questionNumber = number,
+        text = text,
+        updatedAtMillis = updatedAtMillis,
+        syncStatus = syncStatus,
+        status = status,
+        rejectionReason = rejectionReason,
+        publishedText = publishedText,
+        ownerId = owner,
+    )
+
     private fun remoteAnswer(number: Int, text: String, updatedAtMillis: Long) = AnswerRemoteDto(
-        userId = "user-1",
+        userId = user,
         questionNumber = number,
         text = text,
         updatedAt = Instant.fromEpochMilliseconds(updatedAtMillis).toString(),
@@ -53,10 +81,8 @@ class OfflineFirstAnswerRepositoryTest {
 
     @Test
     fun `observeAnswer maps the local row to a domain answer`() = runTest {
-        // Given
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Antwort", updatedAtMillis = 42, syncStatus = SyncStatus.SYNCED),
-        )
+        // Given: signed out, so the guest's answers are shown
+        local.put(row(1, "Antwort", updatedAtMillis = 42, syncStatus = SyncStatus.SYNCED, owner = guest))
 
         // When / Then
         repository.observeAnswer(1).test {
@@ -70,9 +96,9 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `observeAnswers maps the local rows of the given questions`() = runTest {
         // Given
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Eins", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED),
-            2 to AnswerDto(questionNumber = 2, text = "Zwei", updatedAtMillis = 2, syncStatus = SyncStatus.PENDING),
+        local.put(
+            row(1, "Eins", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED, owner = guest),
+            row(2, "Zwei", updatedAtMillis = 2, syncStatus = SyncStatus.PENDING, owner = guest),
         )
 
         // When / Then
@@ -92,28 +118,21 @@ class OfflineFirstAnswerRepositoryTest {
         // Then
         assertTrue(result.isSuccess)
         assertEquals(
-            AnswerDto(
-                questionNumber = 1,
-                text = "Amanita muscaria",
-                updatedAtMillis = now.toEpochMilliseconds(),
-                syncStatus = SyncStatus.PENDING,
-            ),
-            local.answers.value[1],
+            row(1, "Amanita muscaria", now.toEpochMilliseconds(), SyncStatus.PENDING, owner = guest),
+            local.stored(guest, 1),
         )
     }
 
     @Test
     fun `saveAnswer overwrites a synced answer and marks it pending again`() = runTest {
         // Given
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Alt", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED),
-        )
+        local.put(row(1, "Alt", updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED, owner = guest))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Neu", publish = false)
 
         // Then
-        val stored = local.answers.value.getValue(1)
+        val stored = local.stored(guest, 1)!!
         assertEquals("Neu", stored.text)
         assertEquals(SyncStatus.PENDING, stored.syncStatus)
     }
@@ -128,9 +147,9 @@ class OfflineFirstAnswerRepositoryTest {
 
         // Then
         assertTrue(result.isSuccess)
-        assertEquals(SyncStatus.SYNCED, local.answers.value.getValue(1).syncStatus)
+        assertEquals(SyncStatus.SYNCED, local.stored(user, 1)?.syncStatus)
         assertEquals("Amanita muscaria", remote.rows.getValue(1).text)
-        assertEquals("user-1", remote.rows.getValue(1).userId)
+        assertEquals(user, remote.rows.getValue(1).userId)
     }
 
     @Test
@@ -144,15 +163,13 @@ class OfflineFirstAnswerRepositoryTest {
 
         // Then
         assertTrue(result.isSuccess)
-        assertEquals(SyncStatus.PENDING, local.answers.value.getValue(1).syncStatus)
+        assertEquals(SyncStatus.PENDING, local.stored(user, 1)?.syncStatus)
     }
 
     @Test
     fun `sync does nothing while signed out and keeps pending answers`() = runTest {
         // Given
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Lokal", updatedAtMillis = 1, syncStatus = SyncStatus.PENDING),
-        )
+        local.put(row(1, "Lokal", updatedAtMillis = 1, syncStatus = SyncStatus.PENDING, owner = guest))
 
         // When
         val result = repository.sync()
@@ -160,16 +177,14 @@ class OfflineFirstAnswerRepositoryTest {
         // Then
         assertTrue(result.isSuccess)
         assertTrue(remote.pushes.isEmpty())
-        assertEquals(SyncStatus.PENDING, local.answers.value.getValue(1).syncStatus)
+        assertEquals(SyncStatus.PENDING, local.stored(guest, 1)?.syncStatus)
     }
 
     @Test
     fun `sync pushes pending answers before pulling`() = runTest {
         // Given: a pending local answer to a question that also has an older remote answer
         signIn()
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Lokal neu", updatedAtMillis = 2_000, syncStatus = SyncStatus.PENDING),
-        )
+        local.put(row(1, "Lokal neu", updatedAtMillis = 2_000, syncStatus = SyncStatus.PENDING, owner = user))
         remote.rows[1] = remoteAnswer(number = 1, text = "Remote alt", updatedAtMillis = 1_000)
 
         // When
@@ -178,14 +193,11 @@ class OfflineFirstAnswerRepositoryTest {
         // Then
         assertTrue(result.isSuccess)
         assertEquals("Lokal neu", remote.rows.getValue(1).text)
-        assertEquals(
-            AnswerDto(questionNumber = 1, text = "Lokal neu", updatedAtMillis = 2_000, syncStatus = SyncStatus.SYNCED),
-            local.answers.value[1],
-        )
+        assertEquals(row(1, "Lokal neu", 2_000, SyncStatus.SYNCED, owner = user), local.stored(user, 1))
     }
 
     @Test
-    fun `sync pulls remote answers that do not exist locally as synced`() = runTest {
+    fun `sync pulls remote answers that do not exist locally as synced into the users account`() = runTest {
         // Given
         signIn()
         remote.rows[3] = remoteAnswer(number = 3, text = "Von anderem Gerät", updatedAtMillis = 5_000)
@@ -194,54 +206,45 @@ class OfflineFirstAnswerRepositoryTest {
         repository.sync()
 
         // Then
-        assertEquals(
-            AnswerDto(questionNumber = 3, text = "Von anderem Gerät", updatedAtMillis = 5_000, syncStatus = SyncStatus.SYNCED),
-            local.answers.value[3],
-        )
+        assertEquals(row(3, "Von anderem Gerät", 5_000, SyncStatus.SYNCED, owner = user), local.stored(user, 3))
+        assertNull(local.stored(guest, 3))
     }
 
     @Test
     fun `sync replaces an older synced answer with a newer remote one`() = runTest {
         // Given
         signIn()
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Alt", updatedAtMillis = 1_000, syncStatus = SyncStatus.SYNCED),
-        )
+        local.put(row(1, "Alt", updatedAtMillis = 1_000, syncStatus = SyncStatus.SYNCED, owner = user))
         remote.rows[1] = remoteAnswer(number = 1, text = "Neuer von anderem Gerät", updatedAtMillis = 2_000)
 
         // When
         repository.sync()
 
         // Then
-        assertEquals("Neuer von anderem Gerät", local.answers.value.getValue(1).text)
+        assertEquals("Neuer von anderem Gerät", local.stored(user, 1)?.text)
     }
 
     @Test
     fun `sync never overwrites an answer that changed while it was being pushed`() = runTest {
         // Given: the user edits the answer after it was pushed but before it is marked synced
         signIn()
-        val pushed = AnswerDto(questionNumber = 1, text = "Gepusht", updatedAtMillis = 1_000, syncStatus = SyncStatus.PENDING)
-        local.answers.value = mapOf(1 to pushed)
+        val pushed = row(1, "Gepusht", updatedAtMillis = 1_000, syncStatus = SyncStatus.PENDING, owner = user)
+        local.put(pushed)
         local.beforeMarkSynced = {
-            local.answers.value = mapOf(1 to pushed.copy(text = "Danach bearbeitet", updatedAtMillis = 2_000))
+            local.put(pushed.copy(text = "Danach bearbeitet", updatedAtMillis = 2_000))
         }
 
         // When
         repository.sync()
 
         // Then: the edit stays pending and the pull did not overwrite it
-        assertEquals(
-            AnswerDto(questionNumber = 1, text = "Danach bearbeitet", updatedAtMillis = 2_000, syncStatus = SyncStatus.PENDING),
-            local.answers.value[1],
-        )
+        assertEquals(row(1, "Danach bearbeitet", 2_000, SyncStatus.PENDING, owner = user), local.stored(user, 1))
     }
 
     @Test
     fun `syncWhenSignedIn pushes answers noted while signed out once a user signs in`() = runTest {
         // Given: an answer written before there was an account
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Vor dem Login", updatedAtMillis = 1_000, syncStatus = SyncStatus.PENDING),
-        )
+        local.put(row(1, "Vor dem Login", updatedAtMillis = 1_000, syncStatus = SyncStatus.PENDING, owner = guest))
 
         repository.syncWhenSignedIn().test {
             // Signed out: nothing happens
@@ -251,10 +254,11 @@ class OfflineFirstAnswerRepositoryTest {
             // When
             signIn()
 
-            // Then
+            // Then: the account adopted it
             assertTrue(awaitItem().isSuccess)
             assertEquals("Vor dem Login", remote.rows.getValue(1).text)
-            assertEquals(SyncStatus.SYNCED, local.answers.value.getValue(1).syncStatus)
+            assertEquals(SyncStatus.SYNCED, local.stored(user, 1)?.syncStatus)
+            assertNull(local.stored(guest, 1))
         }
     }
 
@@ -275,7 +279,7 @@ class OfflineFirstAnswerRepositoryTest {
             awaitItem()
 
             // When: same user, new tokens
-            sessions.session.value = AuthSession(accessToken = "neu", refreshToken = "neu", userId = "user-1", email = null)
+            sessions.session.value = AuthSession(accessToken = "neu", refreshToken = "neu", userId = user, email = null)
 
             // Then
             expectNoEvents()
@@ -292,8 +296,8 @@ class OfflineFirstAnswerRepositoryTest {
 
             // The next user signing in is synced again, with a working backend this time.
             remote.error = null
-            sessions.session.value = null
-            sessions.session.value = AuthSession("a", "r", userId = "user-2", email = null)
+            signOut()
+            signIn("user-2")
             assertTrue(awaitItem().isSuccess)
         }
     }
@@ -302,9 +306,7 @@ class OfflineFirstAnswerRepositoryTest {
     fun `sync failure keeps pending answers pending`() = runTest {
         // Given
         signIn()
-        local.answers.value = mapOf(
-            1 to AnswerDto(questionNumber = 1, text = "Lokal", updatedAtMillis = 1, syncStatus = SyncStatus.PENDING),
-        )
+        local.put(row(1, "Lokal", updatedAtMillis = 1, syncStatus = SyncStatus.PENDING, owner = user))
         remote.error = IllegalStateException("offline")
 
         // When
@@ -312,7 +314,7 @@ class OfflineFirstAnswerRepositoryTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertEquals(SyncStatus.PENDING, local.answers.value.getValue(1).syncStatus)
+        assertEquals(SyncStatus.PENDING, local.stored(user, 1)?.syncStatus)
     }
 
     @Test
@@ -325,15 +327,147 @@ class OfflineFirstAnswerRepositoryTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertNull(local.answers.value[1])
+        assertNull(local.stored(guest, 1))
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Status (publishing and review)
+    // Answers per account
     // ---------------------------------------------------------------------------------------------
 
-    private fun stored(text: String, status: AnswerStatus, reason: String? = null) =
-        AnswerDto(1, text, updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED, status = status, rejectionReason = reason)
+    @Test
+    fun `saveAnswer while signed out stores a guest answer`() = runTest {
+        // When
+        repository.saveAnswer(questionNumber = 1, text = "Als Gast", publish = false)
+
+        // Then
+        assertEquals(guest, local.stored(guest, 1)?.ownerId)
+        assertNull(local.stored(user, 1))
+    }
+
+    @Test
+    fun `saveAnswer while signed in stores the answer under the user`() = runTest {
+        // Given: offline, so the answer stays as it was saved
+        signIn()
+        remote.error = IllegalStateException("offline")
+
+        // When
+        repository.saveAnswer(questionNumber = 1, text = "Mit Konto", publish = false)
+
+        // Then
+        assertEquals("Mit Konto", local.stored(user, 1)?.text)
+        assertNull(local.stored(guest, 1))
+    }
+
+    @Test
+    fun `saveAnswer only sees the current accounts answer`() = runTest {
+        // Given: another account published its answer to the same question on this device
+        local.put(row(1, "Fremd", 1, SyncStatus.SYNCED, owner = "user-2", status = AnswerStatus.PUBLISHED))
+
+        // When: the guest saves the same text with publish
+        repository.saveAnswer(questionNumber = 1, text = "Fremd", publish = true)
+
+        // Then: a new submission for the guest, the other account's row is untouched
+        assertEquals(AnswerStatus.IN_REVIEW, local.stored(guest, 1)?.status)
+        assertEquals(AnswerStatus.PUBLISHED, local.stored("user-2", 1)?.status)
+    }
+
+    @Test
+    fun `observeAnswer shows only the signed-in users answer and switches with the session`() = runTest {
+        // Given
+        local.put(
+            row(1, "Gast", 1, SyncStatus.PENDING, owner = guest),
+            row(1, "Konto", 1, SyncStatus.SYNCED, owner = user),
+        )
+
+        repository.observeAnswer(1).test {
+            assertEquals("Gast", awaitItem()?.text)
+
+            // When / Then
+            signIn()
+            assertEquals("Konto", awaitItem()?.text)
+
+            signOut()
+            assertEquals("Gast", awaitItem()?.text)
+        }
+    }
+
+    @Test
+    fun `observeAnswers shows only the signed-in users answers`() = runTest {
+        // Given
+        signIn()
+        local.put(
+            row(1, "Gast", 1, SyncStatus.PENDING, owner = guest),
+            row(2, "Konto", 1, SyncStatus.SYNCED, owner = user),
+            row(3, "Anderes Konto", 1, SyncStatus.SYNCED, owner = "user-2"),
+        )
+
+        // When / Then
+        repository.observeAnswers(listOf(1, 2, 3)).test {
+            assertEquals(listOf("Konto"), awaitItem().map { it.text })
+        }
+    }
+
+    @Test
+    fun `another accounts answers stay hidden and are not pushed`() = runTest {
+        // Given: user-2 left a pending answer on this device
+        local.put(row(1, "Von user-2", 1, SyncStatus.PENDING, owner = "user-2"))
+        signIn()
+
+        // When
+        repository.sync()
+
+        // Then
+        repository.observeAnswer(1).test {
+            assertNull(awaitItem())
+        }
+        assertTrue(remote.pushes.isEmpty())
+        assertEquals(SyncStatus.PENDING, local.stored("user-2", 1)?.syncStatus)
+    }
+
+    @Test
+    fun `sync adopts guest answers and pushes them`() = runTest {
+        // Given
+        local.put(row(1, "Als Gast", 1_000, SyncStatus.SYNCED, owner = guest))
+        signIn()
+
+        // When
+        val result = repository.sync()
+
+        // Then: even a guest answer that was never pending is uploaded to the account
+        assertTrue(result.isSuccess)
+        assertEquals("Als Gast", remote.pushes.single().single().text)
+        assertEquals(row(1, "Als Gast", 1_000, SyncStatus.SYNCED, owner = user), local.stored(user, 1))
+        assertNull(local.stored(guest, 1))
+    }
+
+    @Test
+    fun `adoption keeps the newer of the guest and the accounts answer`() = runTest {
+        // Given: question 1 newer as guest, question 2 newer in the account
+        local.put(
+            row(1, "Gast neu", 2_000, SyncStatus.PENDING, owner = guest),
+            row(1, "Konto alt", 1_000, SyncStatus.SYNCED, owner = user),
+            row(2, "Gast alt", 1_000, SyncStatus.PENDING, owner = guest),
+            row(2, "Konto neu", 2_000, SyncStatus.SYNCED, owner = user),
+        )
+        signIn()
+
+        // When
+        repository.sync()
+
+        // Then
+        assertEquals("Gast neu", local.stored(user, 1)?.text)
+        assertEquals("Konto neu", local.stored(user, 2)?.text)
+        assertEquals(listOf("Gast neu"), remote.pushes.single().map { it.text })
+        assertNull(local.stored(guest, 1))
+        assertNull(local.stored(guest, 2))
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Status (publishing and review); signed out, so the answers are the guest's
+    // ---------------------------------------------------------------------------------------------
+
+    private fun stored(text: String, status: AnswerStatus, reason: String? = null, owner: String = guest) =
+        row(1, text, updatedAtMillis = 1, syncStatus = SyncStatus.SYNCED, owner = owner, status = status, rejectionReason = reason)
 
     @Test
     fun `saveAnswer without publish stores a private answer`() = runTest {
@@ -341,7 +475,7 @@ class OfflineFirstAnswerRepositoryTest {
         repository.saveAnswer(questionNumber = 1, text = "Antwort", publish = false)
 
         // Then
-        assertEquals(AnswerStatus.PRIVATE, local.answers.value.getValue(1).status)
+        assertEquals(AnswerStatus.PRIVATE, local.stored(guest, 1)?.status)
     }
 
     @Test
@@ -351,39 +485,33 @@ class OfflineFirstAnswerRepositoryTest {
 
         // Then
         assertEquals(
-            AnswerDto(
-                questionNumber = 1,
-                text = "Antwort",
-                updatedAtMillis = now.toEpochMilliseconds(),
-                syncStatus = SyncStatus.PENDING,
-                status = AnswerStatus.IN_REVIEW,
-            ),
-            local.answers.value[1],
+            row(1, "Antwort", now.toEpochMilliseconds(), SyncStatus.PENDING, owner = guest, status = AnswerStatus.IN_REVIEW),
+            local.stored(guest, 1),
         )
     }
 
     @Test
     fun `saveAnswer with unchanged text keeps a published answer published`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Antwort", AnswerStatus.PUBLISHED))
+        local.put(stored("Antwort", AnswerStatus.PUBLISHED))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Antwort", publish = true)
 
         // Then
-        assertEquals(AnswerStatus.PUBLISHED, local.answers.value.getValue(1).status)
+        assertEquals(AnswerStatus.PUBLISHED, local.stored(guest, 1)?.status)
     }
 
     @Test
     fun `saveAnswer with unchanged text keeps a rejection and its reason`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
+        local.put(stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Antwort", publish = true)
 
         // Then
-        val answer = local.answers.value.getValue(1)
+        val answer = local.stored(guest, 1)!!
         assertEquals(AnswerStatus.REJECTED, answer.status)
         assertEquals("Fachlich falsch", answer.rejectionReason)
     }
@@ -391,25 +519,25 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `saveAnswer with changed text sends a published answer back to review`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Alt", AnswerStatus.PUBLISHED))
+        local.put(stored("Alt", AnswerStatus.PUBLISHED))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Neu", publish = true)
 
         // Then
-        assertEquals(AnswerStatus.IN_REVIEW, local.answers.value.getValue(1).status)
+        assertEquals(AnswerStatus.IN_REVIEW, local.stored(guest, 1)?.status)
     }
 
     @Test
     fun `saveAnswer with changed text sends a rejected answer back to review and drops the reason`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Alt", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
+        local.put(stored("Alt", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Verbessert", publish = true)
 
         // Then
-        val answer = local.answers.value.getValue(1)
+        val answer = local.stored(guest, 1)!!
         assertEquals(AnswerStatus.IN_REVIEW, answer.status)
         assertNull(answer.rejectionReason)
     }
@@ -417,13 +545,13 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `saveAnswer without publish makes a published answer private and drops a reason`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
+        local.put(stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Antwort", publish = false)
 
         // Then
-        val answer = local.answers.value.getValue(1)
+        val answer = local.stored(guest, 1)!!
         assertEquals(AnswerStatus.PRIVATE, answer.status)
         assertNull(answer.rejectionReason)
     }
@@ -431,7 +559,7 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `observeAnswer includes the status and rejection reason`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
+        local.put(stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch"))
 
         // When / Then
         repository.observeAnswer(1).test {
@@ -445,8 +573,9 @@ class OfflineFirstAnswerRepositoryTest {
     fun `sync pushes the status but never the rejection reason`() = runTest {
         // Given
         signIn()
-        local.answers.value = mapOf(
-            1 to stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch").copy(syncStatus = SyncStatus.PENDING),
+        local.put(
+            stored("Antwort", AnswerStatus.REJECTED, reason = "Fachlich falsch", owner = user)
+                .copy(syncStatus = SyncStatus.PENDING),
         )
 
         // When
@@ -460,7 +589,7 @@ class OfflineFirstAnswerRepositoryTest {
     fun `saveAnswer making an answer private while signed in pushes private`() = runTest {
         // Given
         signIn()
-        local.answers.value = mapOf(1 to stored("Antwort", AnswerStatus.PUBLISHED))
+        local.put(stored("Antwort", AnswerStatus.PUBLISHED, owner = user))
 
         // When
         val result = repository.saveAnswer(questionNumber = 1, text = "Antwort", publish = false)
@@ -468,7 +597,7 @@ class OfflineFirstAnswerRepositoryTest {
         // Then
         assertTrue(result.isSuccess)
         assertEquals("private", remote.pushes.single().single().status)
-        assertEquals(SyncStatus.SYNCED, local.answers.value.getValue(1).syncStatus)
+        assertEquals(SyncStatus.SYNCED, local.stored(user, 1)?.syncStatus)
     }
 
     @Test
@@ -482,7 +611,7 @@ class OfflineFirstAnswerRepositoryTest {
         repository.sync()
 
         // Then
-        val answer = local.answers.value.getValue(3)
+        val answer = local.stored(user, 3)!!
         assertEquals(AnswerStatus.REJECTED, answer.status)
         assertEquals("Fachlich falsch", answer.rejectionReason)
     }
@@ -490,13 +619,13 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `saveAnswer with changed text keeps the published version online during review`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Alt", AnswerStatus.PUBLISHED).copy(publishedText = "Alt"))
+        local.put(stored("Alt", AnswerStatus.PUBLISHED).copy(publishedText = "Alt"))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Neu", publish = true)
 
         // Then
-        val answer = local.answers.value.getValue(1)
+        val answer = local.stored(guest, 1)!!
         assertEquals(AnswerStatus.IN_REVIEW, answer.status)
         assertEquals("Alt", answer.publishedText)
         assertTrue(answer.toEntity().hasOlderPublishedVersion)
@@ -505,13 +634,13 @@ class OfflineFirstAnswerRepositoryTest {
     @Test
     fun `saveAnswer without publish takes the published version offline`() = runTest {
         // Given
-        local.answers.value = mapOf(1 to stored("Alt", AnswerStatus.PUBLISHED).copy(publishedText = "Alt"))
+        local.put(stored("Alt", AnswerStatus.PUBLISHED).copy(publishedText = "Alt"))
 
         // When
         repository.saveAnswer(questionNumber = 1, text = "Alt", publish = false)
 
         // Then
-        assertNull(local.answers.value.getValue(1).publishedText)
+        assertNull(local.stored(guest, 1)?.publishedText)
     }
 
     @Test
@@ -525,7 +654,7 @@ class OfflineFirstAnswerRepositoryTest {
         repository.sync()
 
         // Then
-        val answer = local.answers.value.getValue(3)
+        val answer = local.stored(user, 3)!!
         assertEquals("Alt", answer.publishedText)
         assertTrue(answer.toEntity().hasOlderPublishedVersion)
     }
@@ -540,7 +669,7 @@ class OfflineFirstAnswerRepositoryTest {
         repository.sync()
 
         // Then
-        assertEquals(AnswerStatus.PRIVATE, local.answers.value.getValue(3).status)
+        assertEquals(AnswerStatus.PRIVATE, local.stored(user, 3)?.status)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -639,13 +768,13 @@ class OfflineFirstAnswerRepositoryTest {
         // Given: the cache was pulled while signed out and contains the user's own answer
         local.published.value = mapOf(
             1 to listOf(
-                publishedLocal(1, "user-1", "Eigene", updatedAtMillis = 1_000),
+                publishedLocal(1, user, "Eigene", updatedAtMillis = 1_000),
                 publishedLocal(1, "user-2", "Fremde", updatedAtMillis = 2_000),
             ),
         )
 
         repository.observePublishedAnswers(1).test {
-            assertEquals(listOf("user-1", "user-2").sorted(), awaitItem().map { it.authorId }.sorted())
+            assertEquals(listOf(user, "user-2").sorted(), awaitItem().map { it.authorId }.sorted())
 
             // When
             signIn()
