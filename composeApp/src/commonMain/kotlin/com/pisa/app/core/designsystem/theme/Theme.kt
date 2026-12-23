@@ -55,6 +55,7 @@ fun PisaTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalGlassColors provides glassColors) {
         MaterialTheme(
             colorScheme = if (darkTheme) PisaDarkColorScheme else PisaLightColorScheme,
+            typography = pisaTypography(),
             content = content,
         )
     }
