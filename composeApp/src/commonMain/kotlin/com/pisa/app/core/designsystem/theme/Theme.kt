@@ -18,6 +18,11 @@ data class GlassColors(
     val borderHighlight: Color,
     /** Fainter edge at the bottom-right. */
     val borderShade: Color,
+    /**
+     * Whether the glass uses Haze's dark material response. Haze would otherwise pick it from the
+     * OS appearance, which doesn't match the app theme (e.g. a dark app on a Mac in light mode).
+     */
+    val isDark: Boolean,
 )
 
 private val DarkGlassColors = GlassColors(
@@ -25,6 +30,7 @@ private val DarkGlassColors = GlassColors(
     tint = Color.White.copy(alpha = 0.17f),
     borderHighlight = Color.White.copy(alpha = 0.15f),
     borderShade = Color.White.copy(alpha = 0.06f),
+    isDark = true,
 )
 
 private val LightGlassColors = GlassColors(
@@ -32,6 +38,7 @@ private val LightGlassColors = GlassColors(
     tint = Color.White.copy(alpha = 0.45f),
     borderHighlight = Color.White.copy(alpha = 0.9f),
     borderShade = Color.White.copy(alpha = 0.25f),
+    isDark = false,
 )
 
 val LocalGlassColors = staticCompositionLocalOf { DarkGlassColors }

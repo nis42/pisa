@@ -29,11 +29,35 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pisa.app.core.designsystem.theme.PisaGlass
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.glass.GlassDefaults
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 
 private val GlassCardShape = RoundedCornerShape(28.dp)
 private val NoCorners = RoundedCornerShape(0.dp)
+
+/**
+ * Haze's dark material response (same values as its internal `regularDark`). [GlassStyle.regular]
+ * picks light or dark from the OS appearance, so we force the variant that matches [PisaGlass].
+ */
+private val DarkGlassResponse = GlassStyle {
+    specularIntensity(0.38f)
+    edgeShadow(Color.Black.copy(alpha = 0.32f))
+    ambientResponse(0.08f)
+    contrast(0.08f)
+    whitePoint(-0.22f)
+    chromaMultiplier(1.1f)
+}
+
+/** Haze's light material response (its `GlassDefaults`, written by `regularLight`). */
+private val LightGlassResponse = GlassStyle {
+    specularIntensity(GlassDefaults.specularIntensity)
+    edgeShadow(GlassDefaults.edgeShadow)
+    ambientResponse(GlassDefaults.ambientResponse)
+    contrast(GlassDefaults.contrast)
+    whitePoint(GlassDefaults.whitePoint)
+    chromaMultiplier(GlassDefaults.chromaMultiplier)
+}
 
 /**
  * Card made of Haze glass over [GlassBackground]: blur, milky tint, specular highlight and edge
@@ -95,11 +119,14 @@ fun GlassCard(
 @Composable
 fun Modifier.glass(shape: Shape, interactionSource: InteractionSource? = null): Modifier {
     val glassShape = shape.toGlassShape()
-    val glassTint = PisaGlass.colors.tint
+    val glassColors = PisaGlass.colors
+    val glassTint = glassColors.tint
+    val isDark = glassColors.isDark
     val backdrop = LocalGlassBackdrop.current
-    // Styles compare by identity, so they must be remembered.
-    val style = remember(glassTint, glassShape) {
-        GlassStyle.regular.then {
+    // Styles compare by identity, so they must be remembered. The response written after `regular`
+    // overrides its OS-dependent light/dark choice (last write wins).
+    val style = remember(glassTint, isDark, glassShape) {
+        GlassStyle.regular.then(if (isDark) DarkGlassResponse else LightGlassResponse).then {
             tint(glassTint)
             shape(glassShape)
         }

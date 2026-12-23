@@ -1,6 +1,6 @@
 # TODO
 
-Offene Punkte zur Supabase-Anbindung und Anmeldung. Erledigtes wird gestrichen, nicht aufgehoben.
+Offene Punkte zur Supabase-Anbindung, Anmeldung und Gestaltung. Erledigtes wird gestrichen, nicht aufgehoben.
 
 ## Anmeldung: Deep Link statt Weiterleitung auf localhost
 
@@ -44,6 +44,20 @@ Stand: Die Bestätigungsmail führt nach dem Klick auf die "Site URL" des Supaba
 - [ ] iOS: Associated Domains (`webcredentials:`), sobald es eine eigene Domain gibt.
 - [ ] Android: Digital Asset Links, damit Passwortmanager Zugangsdaten zwischen Web und App teilen.
 - [ ] Desktop: kein natives Autofill. Auto-Type und Copy & Paste des Passwortmanagers funktionieren.
+
+## Gestaltung: Light Theme optimieren
+
+Stand: Die App läuft immer im Dark Theme (`PisaTheme(darkTheme = true)`), weil das milchige Glas einen dunklen
+Hintergrund für genug Kontrast braucht. Das Light Theme (`PisaLightColorScheme`, `LightGlassColors`) ist vorhanden,
+aber nicht abgestimmt.
+
+- [ ] Glas im Light Theme lesbar machen: Tint, Ränder und Hintergrund (`LightGlassColors`) so wählen, dass Text auf
+      den Karten und in der Navigationsleiste genug Kontrast hat (WCAG AA, mind. 4.5:1 für Fließtext).
+- [ ] Farbflecken im `GlassBackground` für hellen Hintergrund anpassen (`BLOB_DARKENING` gilt bisher für beide Themes).
+- [ ] Haze-Glas: Die helle Material-Antwort (`LightGlassResponse` in `GlassCard.kt`, `whitePoint` 0.55) hellt stark auf
+      und muss evtl. abgeschwächt werden.
+- [ ] Danach `PisaTheme` dem System folgen lassen (`darkTheme = isSystemInDarkTheme()`) und auf allen Plattformen
+      in Hell und Dunkel prüfen.
 
 ## Aufräumen
 
