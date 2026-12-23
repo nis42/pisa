@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pisa.app.feature.auth.domain.entity.AuthError
 import com.pisa.app.feature.auth.domain.entity.AuthException
+import com.pisa.app.feature.auth.domain.entity.InvalidDisplayNameException
 import com.pisa.app.feature.auth.domain.entity.SignUpResult
+import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
 import com.pisa.app.feature.auth.domain.usecase.ObserveUserUseCase
+import com.pisa.app.feature.auth.domain.usecase.SaveProfileUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignInUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignOutUseCase
 import com.pisa.app.feature.auth.domain.usecase.SignUpUseCase
@@ -16,13 +19,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
-/** Sign-in, sign-up and sign-out of the user account. */
+/** Sign-in, sign-up and sign-out of the user account, and the profile (display name, publishing default). */
 @KoinViewModel
 class AccountViewModel(
     observeUser: ObserveUserUseCase,
+    observeProfile: ObserveProfileUseCase,
     private val signIn: SignInUseCase,
     private val signUp: SignUpUseCase,
     private val signOut: SignOutUseCase,
+    private val saveProfile: SaveProfileUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
@@ -47,6 +52,25 @@ class AccountViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            observeProfile().collect { profile ->
+                _uiState.update {
+                    // Keep what the user is typing; otherwise show the saved profile (e.g. after a sync).
+                    val keepInput = it.hasProfileChanges
+                    it.copy(
+                        savedDisplayName = profile?.displayName,
+                        savedPublishByDefault = profile?.publishAnswersByDefault ?: false,
+                        isProfileSynced = profile?.isSynced ?: true,
+                        displayNameInput = if (keepInput) it.displayNameInput else profile?.displayName.orEmpty(),
+                        publishByDefaultInput = if (keepInput) {
+                            it.publishByDefaultInput
+                        } else {
+                            profile?.publishAnswersByDefault ?: false
+                        },
+                    )
+                }
+            }
+        }
     }
 
     fun onAction(action: AccountAction) {
@@ -62,6 +86,28 @@ class AccountViewModel(
             }
             AccountAction.Submit -> submit()
             AccountAction.SignOut -> viewModelScope.launch { signOut() }
+            is AccountAction.DisplayNameChanged -> _uiState.update {
+                it.copy(displayNameInput = action.displayName, profileError = null)
+            }
+            is AccountAction.PublishByDefaultChanged -> _uiState.update {
+                it.copy(publishByDefaultInput = action.publishByDefault, profileError = null)
+            }
+            AccountAction.SaveProfile -> saveProfile()
+        }
+    }
+
+    private fun saveProfile() {
+        val state = _uiState.value
+        if (state.isSavingProfile || !state.hasProfileChanges) return
+        _uiState.update { it.copy(isSavingProfile = true, profileError = null) }
+        viewModelScope.launch {
+            val failure = saveProfile(state.displayNameInput, state.publishByDefaultInput).exceptionOrNull()
+            val error = when (failure) {
+                null -> null
+                is InvalidDisplayNameException -> ProfileError.INVALID_DISPLAY_NAME
+                else -> ProfileError.SAVE_FAILED
+            }
+            _uiState.update { it.copy(isSavingProfile = false, profileError = error) }
         }
     }
 

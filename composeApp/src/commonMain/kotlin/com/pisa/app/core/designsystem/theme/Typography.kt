@@ -6,13 +6,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import com.pisa.app.resources.Res
 import com.pisa.app.resources.caprasimo_regular
 import com.pisa.app.resources.nunito
 import org.jetbrains.compose.resources.Font
 
-/** Material 3 defaults; sizes, line heights and letter spacing are kept, only the font families change. */
+/** Material 3 defaults; sizes and line heights are kept. Heading styles get [HeadingLetterSpacing]. */
 private val BaseTypography = Typography()
+
+/** Opens up Caprasimo so its heavy letters do not stick together; same value as in the Pima design system. */
+private val HeadingLetterSpacing = 0.035.em
 
 /**
  * Text of a question: as large as [Typography.titleLarge], but set in Nunito like other running text
@@ -22,7 +26,7 @@ val Typography.question: TextStyle
     get() = titleMedium.copy(
         fontSize = titleLarge.fontSize,
         lineHeight = titleLarge.lineHeight,
-        letterSpacing = titleLarge.letterSpacing,
+        letterSpacing = BaseTypography.titleLarge.letterSpacing,
     )
 
 /**
@@ -43,7 +47,11 @@ internal fun pisaTypography(): Typography {
         Font(Res.font.nunito, FontWeight.Bold),
     )
     return remember(caprasimo, nunito) {
-        fun TextStyle.heading() = copy(fontFamily = caprasimo, fontWeight = FontWeight.Normal)
+        fun TextStyle.heading() = copy(
+            fontFamily = caprasimo,
+            fontWeight = FontWeight.Normal,
+            letterSpacing = HeadingLetterSpacing,
+        )
         fun TextStyle.text() = copy(fontFamily = nunito)
         with(BaseTypography) {
             Typography(

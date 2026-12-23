@@ -1,6 +1,8 @@
 package com.pisa.app.feature.question.fake
 
 import com.pisa.app.feature.question.domain.entity.Answer
+import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +16,12 @@ class FakeAnswerRepository(
     var saveResult: Result<Unit> = Result.success(Unit),
 ) : AnswerRepository {
     val answers = MutableStateFlow(initial.associateBy { it.questionNumber })
+
+    /** Every [saveAnswer] call: question number and text. */
     val saved = mutableListOf<Pair<Int, String>>()
+
+    /** The `publish` argument of every [saveAnswer] call, in call order. */
+    val savedPublish = mutableListOf<Boolean>()
 
     /** When set, [saveAnswer] suspends until it completes, so tests can observe the in-flight state. */
     var saveGate: CompletableDeferred<Unit>? = null
@@ -52,14 +59,53 @@ class FakeAnswerRepository(
 
     override fun syncWhenSignedIn(): Flow<Result<Unit>> = signedInSyncResults
 
-    /** Like the real repository: a successful save is stored locally as not yet synced. */
-    override suspend fun saveAnswer(questionNumber: Int, text: String): Result<Unit> {
+    /**
+     * Like the real repository: a successful save is stored locally as not yet synced, with the status from
+     * [AnswerStatus.afterAuthorSave]; the rejection reason only stays while the answer stays rejected.
+     */
+    override suspend fun saveAnswer(questionNumber: Int, text: String, publish: Boolean): Result<Unit> {
         saved += questionNumber to text
+        savedPublish += publish
         saveGate?.await()
         if (saveResult.isSuccess) {
-            val answer = Answer(questionNumber, text, updatedAt = Instant.fromEpochMilliseconds(0), isSynced = false)
+            val current = answers.value[questionNumber]
+            val status = AnswerStatus.afterAuthorSave(current, text, publish)
+            val answer = Answer(
+                questionNumber,
+                text,
+                updatedAt = Instant.fromEpochMilliseconds(0),
+                isSynced = false,
+                status = status,
+                rejectionReason = current?.rejectionReason?.takeIf { status == AnswerStatus.REJECTED },
+            )
             answers.value = answers.value + (questionNumber to answer)
         }
         return saveResult
+    }
+
+    /** Other users' published answers by question number; tests set them directly. */
+    val publishedAnswers = MutableStateFlow<Map<Int, List<PublishedAnswer>>>(emptyMap())
+
+    /** When set, [observePublishedAnswers] fails with it. */
+    var observePublishedError: Throwable? = null
+
+    override fun observePublishedAnswers(questionNumber: Int): Flow<List<PublishedAnswer>> =
+        publishedAnswers.map {
+            observePublishedError?.let { error -> throw error }
+            it[questionNumber].orEmpty()
+        }
+
+    var syncPublishedResult: Result<Unit> = Result.success(Unit)
+
+    /** The question numbers of every [syncPublishedAnswers] call, in call order. */
+    val syncedPublished = mutableListOf<Int>()
+
+    /** When set, [syncPublishedAnswers] suspends until it completes. */
+    var syncPublishedGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun syncPublishedAnswers(questionNumber: Int): Result<Unit> {
+        syncedPublished += questionNumber
+        syncPublishedGate?.await()
+        return syncPublishedResult
     }
 }

@@ -70,12 +70,13 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.mohamedrejeb.richeditor.model.RichTextState
-import com.mohamedrejeb.richeditor.ui.material3.OutlinedRichTextEditor
 import com.pisa.app.core.designsystem.component.GlassBackground
 import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.designsystem.component.glassTopAppBarColors
 import com.pisa.app.core.navigation.LeaveGuard
 import com.pisa.app.core.sharedui.MarkdownFormattingToolbar
+import com.pisa.app.core.sharedui.MarkdownTextEditor
+import com.pisa.app.core.sharedui.rememberMarkdownSourceMode
 import com.pisa.app.core.sharedui.MarkdownText
 import com.pisa.app.core.sharedui.UnsavedChangesDialog
 import com.pisa.app.core.sharedui.normalizeMarkdownText
@@ -552,9 +553,16 @@ private fun CardAnswerEditor(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MarkdownFormattingToolbar(editor = editor)
-        OutlinedRichTextEditor(
-            state = editor,
+        var markdownSource by rememberMarkdownSourceMode()
+        MarkdownFormattingToolbar(
+            editor = editor,
+            markdownSource = markdownSource,
+            onMarkdownSourceChange = { markdownSource = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        MarkdownTextEditor(
+            editor = editor,
+            markdownSource = markdownSource,
             placeholder = { Text(stringResource(Res.string.quiz_answer_placeholder)) },
             modifier = Modifier.fillMaxWidth().weight(1f),
         )

@@ -2,8 +2,13 @@ package com.pisa.app.feature.question.data.mapper
 
 import com.pisa.app.core.sync.SyncStatus
 import com.pisa.app.feature.question.data.local.AnswerDto
+import com.pisa.app.feature.question.data.local.PublishedAnswerDto
+import com.pisa.app.feature.question.data.remote.AnswerPushDto
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDto
+import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
+import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import kotlin.time.Instant
 
 fun AnswerDto.toEntity(): Answer = Answer(
@@ -11,13 +16,17 @@ fun AnswerDto.toEntity(): Answer = Answer(
     text = text,
     updatedAt = Instant.fromEpochMilliseconds(updatedAtMillis),
     isSynced = syncStatus == SyncStatus.SYNCED,
+    status = status,
+    rejectionReason = rejectionReason,
+    publishedText = publishedText,
 )
 
-fun AnswerDto.toRemoteDto(userId: String): AnswerRemoteDto = AnswerRemoteDto(
+fun AnswerDto.toPushDto(userId: String): AnswerPushDto = AnswerPushDto(
     userId = userId,
     questionNumber = questionNumber,
     text = text,
     updatedAt = Instant.fromEpochMilliseconds(updatedAtMillis).toString(),
+    status = status.toRemote(),
 )
 
 /** A pulled answer is, by definition, in sync with the backend. */
@@ -26,4 +35,35 @@ fun AnswerRemoteDto.toDto(): AnswerDto = AnswerDto(
     text = text,
     updatedAtMillis = Instant.parse(updatedAt).toEpochMilliseconds(),
     syncStatus = SyncStatus.SYNCED,
+    status = answerStatusFromRemote(status),
+    rejectionReason = rejectionReason,
+    publishedText = publishedText,
+)
+
+/** The backend's spelling of [AnswerStatus]. */
+fun AnswerStatus.toRemote(): String = when (this) {
+    AnswerStatus.PRIVATE -> "private"
+    AnswerStatus.IN_REVIEW -> "in_review"
+    AnswerStatus.REJECTED -> "rejected"
+    AnswerStatus.PUBLISHED -> "published"
+}
+
+/** Unknown values (a newer backend) count as [AnswerStatus.PRIVATE], the status that shows the least. */
+fun answerStatusFromRemote(value: String): AnswerStatus =
+    AnswerStatus.entries.firstOrNull { it.toRemote() == value } ?: AnswerStatus.PRIVATE
+
+fun PublishedAnswerRemoteDto.toDto(questionNumber: Int): PublishedAnswerDto = PublishedAnswerDto(
+    questionNumber = questionNumber,
+    authorId = authorId,
+    authorName = authorName,
+    text = text,
+    updatedAtMillis = Instant.parse(updatedAt).toEpochMilliseconds(),
+)
+
+fun PublishedAnswerDto.toEntity(): PublishedAnswer = PublishedAnswer(
+    questionNumber = questionNumber,
+    authorId = authorId,
+    authorName = authorName,
+    text = text,
+    updatedAt = Instant.fromEpochMilliseconds(updatedAtMillis),
 )

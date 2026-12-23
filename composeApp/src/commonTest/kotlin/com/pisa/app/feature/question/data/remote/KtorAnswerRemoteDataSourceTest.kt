@@ -15,6 +15,8 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class KtorAnswerRemoteDataSourceTest {
 
@@ -26,7 +28,7 @@ class KtorAnswerRemoteDataSourceTest {
         createHttpClient(MockEngine { request -> requests += request; respond(body, status, json) }, config),
     )
 
-    private val answer = AnswerRemoteDto(
+    private val answer = AnswerPushDto(
         userId = "user-1",
         questionNumber = 7,
         text = "Das **Myzel**",
@@ -34,7 +36,7 @@ class KtorAnswerRemoteDataSourceTest {
     )
 
     @Test
-    fun `push upserts the answers by user and question`() = runTest {
+    fun `push upserts the answers by user and question including the default status`() = runTest {
         dataSource(status = HttpStatusCode.Created, body = "").push(listOf(answer))
 
         val request = requests.single()
@@ -43,9 +45,19 @@ class KtorAnswerRemoteDataSourceTest {
         assertEquals("user_id,question_number", request.url.parameters["on_conflict"])
         assertEquals("resolution=merge-duplicates,return=minimal", request.headers["Prefer"])
         assertEquals(
-            """[{"user_id":"user-1","question_number":7,"text":"Das **Myzel**","updated_at":"2026-12-22T10:00:00.123Z"}]""",
+            """[{"user_id":"user-1","question_number":7,"text":"Das **Myzel**","updated_at":"2026-12-22T10:00:00.123Z","status":"private"}]""",
             (request.body as TextContent).text,
         )
+    }
+
+    @Test
+    fun `push sends the status and never a rejection reason`() = runTest {
+        dataSource(status = HttpStatusCode.Created, body = "").push(listOf(answer.copy(status = "in_review")))
+
+        val body = (requests.single().body as TextContent).text
+        assertTrue(body.contains(""""status":"in_review""""))
+        assertFalse(body.contains("rejection_reason"))
+        assertFalse(body.contains("published_text"))
     }
 
     @Test
@@ -57,19 +69,56 @@ class KtorAnswerRemoteDataSourceTest {
 
     @Test
     fun `fetch pages through the users answers ordered by question`() = runTest {
-        val body = """[{"user_id":"user-1","question_number":7,"text":"Antwort","updated_at":"2026-12-22T10:00:00.123+00:00"}]"""
+        val body = """[{"user_id":"user-1","question_number":7,"text":"Antwort","updated_at":"2026-12-22T10:00:00.123+00:00","status":"rejected","rejection_reason":"Falsch","published_text":"Alt"}]"""
 
         val result = dataSource(body = body).fetch(offset = 500, limit = 500)
 
         val request = requests.single()
         assertEquals(HttpMethod.Get, request.method)
         assertEquals("/rest/v1/answers", request.url.encodedPath)
+        assertEquals(
+            "user_id,question_number,text,updated_at,status,rejection_reason,published_text",
+            request.url.parameters["select"],
+        )
         assertEquals("question_number.asc", request.url.parameters["order"])
         assertEquals("500", request.url.parameters["offset"])
         assertEquals("500", request.url.parameters["limit"])
         assertEquals(
-            listOf(AnswerRemoteDto("user-1", 7, "Antwort", "2026-12-22T10:00:00.123+00:00")),
+            listOf(
+                AnswerRemoteDto(
+                    "user-1",
+                    7,
+                    "Antwort",
+                    "2026-12-22T10:00:00.123+00:00",
+                    status = "rejected",
+                    rejectionReason = "Falsch",
+                    publishedText = "Alt",
+                ),
+            ),
             result,
         )
+    }
+
+    @Test
+    fun `fetchPublished calls the published_answers function for the question`() = runTest {
+        val body = """[{"author_id":"user-2","author_name":"Pilzfreund","text":"Antwort","updated_at":"2026-12-22T10:00:00+00:00"}]"""
+
+        val result = dataSource(body = body).fetchPublished(questionNumber = 7)
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Get, request.method)
+        assertEquals("/rest/v1/rpc/published_answers", request.url.encodedPath)
+        assertEquals("7", request.url.parameters["p_question_number"])
+        assertEquals(
+            listOf(PublishedAnswerRemoteDto("user-2", "Pilzfreund", "Antwort", "2026-12-22T10:00:00+00:00")),
+            result,
+        )
+    }
+
+    @Test
+    fun `a failing fetchPublished fails so the cached answers stay`() = runTest {
+        val dataSource = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
+
+        assertFailsWith<ResponseException> { dataSource.fetchPublished(questionNumber = 7) }
     }
 }

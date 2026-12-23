@@ -9,8 +9,12 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.migration.AutoMigrationSpec
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.pisa.app.feature.auth.data.local.ProfileDao
+import com.pisa.app.feature.auth.data.local.ProfileDto
 import com.pisa.app.feature.question.data.local.AnswerDao
 import com.pisa.app.feature.question.data.local.AnswerDto
+import com.pisa.app.feature.question.data.local.PublishedAnswerDao
+import com.pisa.app.feature.question.data.local.PublishedAnswerDto
 import com.pisa.app.feature.question.data.local.QuestionCatalogDto
 import com.pisa.app.feature.question.data.local.QuestionDao
 import com.pisa.app.feature.question.data.local.QuestionDto
@@ -22,8 +26,14 @@ import com.pisa.app.feature.question.data.local.QuestionDto
  * allowed to reference feature types: register each feature's entities and DAO here.
  */
 @Database(
-    entities = [QuestionDto::class, QuestionCatalogDto::class, AnswerDto::class],
-    version = 6,
+    entities = [
+        QuestionDto::class,
+        QuestionCatalogDto::class,
+        AnswerDto::class,
+        PublishedAnswerDto::class,
+        ProfileDto::class,
+    ],
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
         // 2 → 3: new `answer` table.
@@ -32,12 +42,19 @@ import com.pisa.app.feature.question.data.local.QuestionDto
         // 4 → 5: new `session` table and `question_catalog.remoteCursor` (nullable: null = pull everything).
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6, spec = AppDatabase.Migration5To6::class),
+        // 6 → 7: `answer.status` (existing answers stay PRIVATE) and `answer.rejectionReason`, new
+        // `published_answer` and `profile` tables.
+        AutoMigration(from = 6, to = 7),
+        // 7 → 8: `answer.publishedText`, the approved version that stays online while a revision is reviewed.
+        AutoMigration(from = 7, to = 8),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
     abstract fun answerDao(): AnswerDao
+    abstract fun publishedAnswerDao(): PublishedAnswerDao
+    abstract fun profileDao(): ProfileDao
 
     /** 1 → 2: the greeting feature was replaced by questions (`question`, `question_catalog`). */
     @DeleteTable(tableName = "greeting")

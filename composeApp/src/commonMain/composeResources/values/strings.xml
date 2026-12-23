@@ -10,6 +10,7 @@
     <string name="format_italic">Kursiv</string>
     <string name="format_bullet_list">Aufzählung</string>
     <string name="format_numbered_list">Nummerierte Liste</string>
+    <string name="format_markdown_source">Markdown direkt bearbeiten</string>
 
     <!-- Shared UI: leave with unsaved changes -->
     <string name="unsaved_changes_title">Änderungen speichern?</string>
@@ -87,6 +88,26 @@
     <string name="answer_unsaved">Ungespeicherte Änderungen</string>
     <string name="answer_not_synced">Gespeichert, noch nicht synchronisiert</string>
     <string name="answer_save_error">Antwort konnte nicht gespeichert werden.</string>
+    <string name="answer_write">Eigene Antwort schreiben</string>
+    <string name="answer_edit">Bearbeiten</string>
+    <string name="answer_cancel">Abbrechen</string>
+    <string name="answer_publish">Veröffentlichen</string>
+    <string name="answer_publish_hint_private">Nur für dich sichtbar.</string>
+    <string name="answer_publish_hint_submit">Wird nach dem Speichern geprüft und danach als „%1$s“ für alle veröffentlicht.</string>
+    <string name="answer_publish_hint_review_again">Änderungen am Text werden erneut geprüft. Bis zur Freigabe bleibt die jetzige Version online.</string>
+    <string name="answer_older_version_online">Die zuletzt freigegebene Version bleibt online, bis diese geprüft ist.</string>
+    <string name="answer_publish_needs_name">Lege unter Mehr → Konto einen Anzeigenamen fest, um Antworten zu veröffentlichen.</string>
+    <string name="answer_publish_needs_sign_in">Melde dich unter Mehr → Konto an, um Antworten zu veröffentlichen.</string>
+    <string name="answer_status_private">Privat</string>
+    <string name="answer_status_in_review">In Prüfung</string>
+    <string name="answer_status_rejected">Abgelehnt</string>
+    <string name="answer_status_published">Veröffentlicht</string>
+    <string name="answer_rejection_reason">Begründung: %1$s</string>
+
+    <!-- Published answers of other users -->
+    <string name="published_answers_title">Antworten anderer</string>
+    <string name="published_answers_empty">Noch keine veröffentlichten Antworten.</string>
+    <string name="published_answers_error">Antworten anderer konnten nicht geladen werden.</string>
 
     <!-- More -->
     <string name="more_title">Mehr</string>
@@ -106,6 +127,15 @@
     <string name="account_signed_in_as">Angemeldet als</string>
     <string name="account_signed_in_sync_hint">Deine Antworten werden mit deinem Konto synchronisiert.</string>
     <string name="account_sign_out">Abmelden</string>
+    <string name="account_profile_title">Profil</string>
+    <string name="account_display_name">Anzeigename</string>
+    <string name="account_display_name_hint">Wird bei deinen veröffentlichten Antworten angezeigt.</string>
+    <string name="account_display_name_invalid">Der Anzeigename muss %1$d bis %2$d Zeichen lang sein.</string>
+    <string name="account_publish_by_default">Neue Antworten veröffentlichen</string>
+    <string name="account_publish_by_default_hint">Voreinstellung für neue Antworten. Du kannst es bei jeder Antwort einzeln ändern.</string>
+    <string name="account_profile_save">Profil speichern</string>
+    <string name="account_profile_not_synced">Gespeichert, noch nicht synchronisiert</string>
+    <string name="account_profile_save_error">Profil konnte nicht gespeichert werden.</string>
     <string name="account_error_invalid_credentials">E-Mail oder Passwort sind falsch.</string>
     <string name="account_error_email_not_confirmed">Bitte bestätige zuerst deine E-Mail-Adresse.</string>
     <string name="account_error_email_taken">Mit dieser E-Mail-Adresse gibt es schon ein Konto.</string>

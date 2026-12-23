@@ -2,8 +2,10 @@ package com.pisa.app.feature.auth.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -11,7 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
@@ -34,8 +40,12 @@ import com.pisa.app.core.designsystem.component.GlassBackground
 import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.designsystem.theme.PisaTheme
 import com.pisa.app.feature.auth.domain.entity.AuthError
+import com.pisa.app.feature.auth.domain.entity.DisplayName
 import com.pisa.app.resources.Res
 import com.pisa.app.resources.account_confirmation_pending
+import com.pisa.app.resources.account_display_name
+import com.pisa.app.resources.account_display_name_hint
+import com.pisa.app.resources.account_display_name_invalid
 import com.pisa.app.resources.account_email
 import com.pisa.app.resources.account_error_email_not_confirmed
 import com.pisa.app.resources.account_error_email_taken
@@ -47,6 +57,12 @@ import com.pisa.app.resources.account_error_weak_password
 import com.pisa.app.resources.account_hide_password
 import com.pisa.app.resources.account_show_password
 import com.pisa.app.resources.account_password
+import com.pisa.app.resources.account_profile_not_synced
+import com.pisa.app.resources.account_profile_save
+import com.pisa.app.resources.account_profile_save_error
+import com.pisa.app.resources.account_profile_title
+import com.pisa.app.resources.account_publish_by_default
+import com.pisa.app.resources.account_publish_by_default_hint
 import com.pisa.app.resources.account_sign_in
 import com.pisa.app.resources.account_sign_in_title
 import com.pisa.app.resources.account_sign_out
@@ -102,6 +118,78 @@ private fun SignedIn(state: AccountUiState, onAction: (AccountAction) -> Unit) {
     )
     OutlinedButton(onClick = { onAction(AccountAction.SignOut) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(Res.string.account_sign_out))
+    }
+    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+    ProfileForm(state = state, onAction = onAction)
+}
+
+/** Display name (public, shown on published answers) and the default for publishing new answers. */
+@Composable
+private fun ProfileForm(state: AccountUiState, onAction: (AccountAction) -> Unit) {
+    Text(stringResource(Res.string.account_profile_title), style = MaterialTheme.typography.titleMedium)
+    val nameInvalid = state.profileError == ProfileError.INVALID_DISPLAY_NAME
+    OutlinedTextField(
+        value = state.displayNameInput,
+        onValueChange = { onAction(AccountAction.DisplayNameChanged(it)) },
+        label = { Text(stringResource(Res.string.account_display_name)) },
+        supportingText = {
+            Text(
+                if (nameInvalid) {
+                    stringResource(Res.string.account_display_name_invalid, DisplayName.MIN_LENGTH, DisplayName.MAX_LENGTH)
+                } else {
+                    stringResource(Res.string.account_display_name_hint)
+                },
+            )
+        },
+        isError = nameInvalid,
+        singleLine = true,
+        enabled = !state.isSavingProfile,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onAction(AccountAction.SaveProfile) }),
+        // No autofill content type on purpose: the public name should be chosen, not the real name filled in.
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = state.publishByDefaultInput,
+                enabled = !state.isSavingProfile,
+                role = Role.Switch,
+                onValueChange = { onAction(AccountAction.PublishByDefaultChanged(it)) },
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(Res.string.account_publish_by_default), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(Res.string.account_publish_by_default_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // The row handles clicks, so the switch itself must not (one target for accessibility).
+        Switch(checked = state.publishByDefaultInput, onCheckedChange = null, enabled = !state.isSavingProfile)
+    }
+    if (state.profileError == ProfileError.SAVE_FAILED) {
+        Text(
+            text = stringResource(Res.string.account_profile_save_error),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    } else if (!state.isProfileSynced && !state.hasProfileChanges) {
+        Text(
+            text = stringResource(Res.string.account_profile_not_synced),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    Button(
+        onClick = { onAction(AccountAction.SaveProfile) },
+        enabled = state.hasProfileChanges && !state.isSavingProfile,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(Res.string.account_profile_save))
     }
 }
 
@@ -207,13 +295,20 @@ private fun AccountCardSignedOutPreview() {
     }
 }
 
-@Preview(widthDp = 400, heightDp = 300)
+@Preview(widthDp = 400, heightDp = 640)
 @Composable
 private fun AccountCardSignedInPreview() {
     PisaTheme {
         GlassBackground {
             AccountCard(
-                state = AccountUiState(isSignedIn = true, userEmail = "nils@example.com"),
+                state = AccountUiState(
+                    isSignedIn = true,
+                    userEmail = "nils@example.com",
+                    displayNameInput = "Nils",
+                    savedDisplayName = "Nils",
+                    publishByDefaultInput = true,
+                    savedPublishByDefault = true,
+                ),
                 onAction = {},
                 modifier = Modifier.padding(16.dp),
             )

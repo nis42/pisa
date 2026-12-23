@@ -1,5 +1,6 @@
 package com.pisa.app.feature.quiz.presentation
 
+import com.pisa.app.feature.auth.fake.FakeProfileRepository
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
@@ -52,7 +53,7 @@ class QuizViewModelTest {
             observeAnswers = ObserveAnswersUseCase(answerRepository),
             random = Random(7),
         ),
-        saveAnswer = SaveAnswerUseCase(answerRepository),
+        saveAnswer = SaveAnswerUseCase(answerRepository, FakeProfileRepository()),
     )
 
     private fun QuizViewModel.inProgress(): QuizUiState.InProgress = assertIs<QuizUiState.InProgress>(uiState.value)
