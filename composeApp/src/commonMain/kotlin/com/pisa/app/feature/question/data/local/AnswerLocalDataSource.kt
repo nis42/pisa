@@ -1,5 +1,6 @@
 package com.pisa.app.feature.question.data.local
 
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import kotlinx.coroutines.flow.Flow
 import org.koin.core.annotation.Single
 
@@ -35,8 +36,8 @@ interface AnswerLocalDataSource {
     /** Replaces the cached published answers of the question with [answers]. */
     suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>)
 
-    /** Removes the cached published answer of [authorId] to the question. */
-    suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String)
+    /** Marks the cached published answer of [authorId] to the question as reported by the user (a first report stays). */
+    suspend fun markPublishedAnswerReported(questionNumber: Int, authorId: String, reason: ReportReason, comment: String?)
 
     /** How many published answers each question has, as last pulled; questions without any are left out. */
     fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>>
@@ -74,8 +75,12 @@ class RoomAnswerLocalDataSource(
     override suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>) =
         publishedDao.replaceForQuestion(questionNumber, answers)
 
-    override suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String) =
-        publishedDao.delete(questionNumber, authorId)
+    override suspend fun markPublishedAnswerReported(
+        questionNumber: Int,
+        authorId: String,
+        reason: ReportReason,
+        comment: String?,
+    ) = publishedDao.markReported(questionNumber, authorId, reason, comment)
 
     override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = countDao.observeAll()
 

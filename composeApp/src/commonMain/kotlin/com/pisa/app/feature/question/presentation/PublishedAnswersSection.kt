@@ -26,6 +26,7 @@ import com.pisa.app.core.designsystem.component.GlassCard
 import com.pisa.app.core.sharedui.MarkdownText
 import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.resources.Res
+import com.pisa.app.resources.ic_flag
 import com.pisa.app.resources.ic_more_horiz
 import com.pisa.app.resources.published_answers_empty
 import com.pisa.app.resources.published_answers_error
@@ -34,6 +35,7 @@ import com.pisa.app.resources.report_answer
 import com.pisa.app.resources.report_answer_menu
 import com.pisa.app.resources.report_failed
 import com.pisa.app.resources.report_limit_reached
+import com.pisa.app.resources.report_marked
 import com.pisa.app.resources.report_sent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -62,6 +64,14 @@ internal fun PublishedAnswersSection(
             onReport = { reason, comment -> onReport(authorId, reason, comment) },
             onDismiss = { reportingAuthorId = null },
         )
+    }
+    // The answer whose report (by this user) is being looked at.
+    var viewingReportOf by remember { mutableStateOf<PublishedAnswerUiModel?>(null) }
+    viewingReportOf?.let { answer ->
+        val reason = answer.myReportReason
+        if (reason != null) {
+            MyReportDialog(reason = reason, comment = answer.myReportComment, onDismiss = { viewingReportOf = null })
+        }
     }
     // The outcome stays visible below the title; the dialog closes once the report is done.
     var shownOutcome by remember { mutableStateOf<ReportOutcome?>(null) }
@@ -100,14 +110,23 @@ internal fun PublishedAnswersSection(
                 PublishedAnswerCard(
                     answer = answer,
                     onReport = if (canReport) ({ reportingAuthorId = answer.authorId }) else null,
+                    onShowMyReport = { viewingReportOf = answer },
                 )
             }
         }
     }
 }
 
+/**
+ * Another user's answer. If the user reported it, a flag replaces the menu and shows the report ([onShowMyReport]);
+ * otherwise the menu offers reporting ([onReport], `null` while signed out).
+ */
 @Composable
-private fun PublishedAnswerCard(answer: PublishedAnswerUiModel, onReport: (() -> Unit)?) {
+private fun PublishedAnswerCard(
+    answer: PublishedAnswerUiModel,
+    onReport: (() -> Unit)?,
+    onShowMyReport: () -> Unit,
+) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +136,16 @@ private fun PublishedAnswerCard(answer: PublishedAnswerUiModel, onReport: (() ->
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f).padding(vertical = 12.dp),
                 )
-                if (onReport != null) AnswerMenu(onReport = onReport)
+                when {
+                    answer.isReportedByMe -> IconButton(onClick = onShowMyReport) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_flag),
+                            contentDescription = stringResource(Res.string.report_marked),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    onReport != null -> AnswerMenu(onReport = onReport)
+                }
             }
             MarkdownText(
                 markdown = answer.text,

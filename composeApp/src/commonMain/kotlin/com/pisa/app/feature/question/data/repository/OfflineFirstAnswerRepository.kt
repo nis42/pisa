@@ -125,16 +125,17 @@ class OfflineFirstAnswerRepository(
         reason: ReportReason,
         comment: String?,
     ): Result<Unit> = suspendRunCatching {
+        val trimmedComment = comment?.trim()?.ifEmpty { null }
         remote.report(
             AnswerReportRemoteDto(
                 authorId = authorId,
                 questionNumber = questionNumber,
                 reason = reason.toRemote(),
-                comment = comment?.trim()?.ifEmpty { null },
+                comment = trimmedComment,
             ),
         )
-        // The backend leaves it out of this user's published answers from now on.
-        local.deletePublishedAnswer(questionNumber, authorId)
+        // Stays visible, marked with the report; the backend returns the same mark on the next pull.
+        local.markPublishedAnswerReported(questionNumber, authorId, reason, trimmedComment)
         AppLog.info(TAG, "reported the answer of $authorId to question $questionNumber")
     }.onFailure { AppLog.warn(TAG, "reporting an answer to question $questionNumber failed", it) }
 

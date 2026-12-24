@@ -36,7 +36,7 @@ import com.pisa.app.feature.question.data.local.QuestionDto
         PublishedAnswerCountDto::class,
         ProfileDto::class,
     ],
-    version = 10,
+    version = 11,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Migration1To2::class),
         // 2 → 3: new `answer` table.
@@ -55,6 +55,8 @@ import com.pisa.app.feature.question.data.local.QuestionDto
         AutoMigration(from = 8, to = 9),
         // 9 → 10: new `published_answer_count` table (answers per question, shown in the question list).
         AutoMigration(from = 9, to = 10),
+        // 10 → 11: `published_answer.myReportReason` / `myReportComment`, the user's own report of an answer.
+        AutoMigration(from = 10, to = 11),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)

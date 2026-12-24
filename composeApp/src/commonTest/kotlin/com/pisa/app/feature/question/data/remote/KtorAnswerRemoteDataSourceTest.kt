@@ -192,6 +192,22 @@ class KtorAnswerRemoteDataSourceTest {
     }
 
     @Test
+    fun `fetchPublished decodes the callers own report and leaves it null when absent`() = runTest {
+        val body = """
+            [{"author_id":"user-2","author_name":"A","text":"Gemeldet","updated_at":"2026-12-22T10:00:00+00:00",
+              "my_report_reason":"spam","my_report_comment":"Werbung"},
+             {"author_id":"user-3","author_name":"B","text":"Gemeldet ohne Kommentar","updated_at":"2026-12-22T10:00:00+00:00",
+              "my_report_reason":"other","my_report_comment":null},
+             {"author_id":"user-4","author_name":"C","text":"Nicht gemeldet","updated_at":"2026-12-22T10:00:00+00:00"}]
+        """.trimIndent()
+
+        val result = dataSource(body = body).fetchPublished(questionNumber = 7)
+
+        assertEquals(listOf("spam", "other", null), result.map { it.myReportReason })
+        assertEquals(listOf("Werbung", null, null), result.map { it.myReportComment })
+    }
+
+    @Test
     fun `a failing fetchPublished fails so the cached answers stay`() = runTest {
         val dataSource = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
 

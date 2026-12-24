@@ -5,6 +5,7 @@ import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.AnswerLocalDataSource
 import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.local.PublishedAnswerDto
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -98,9 +99,21 @@ class FakeAnswerLocalDataSource(
         published.value = published.value + (questionNumber to answers)
     }
 
-    override suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String) {
-        val remaining = published.value[questionNumber].orEmpty().filter { it.authorId != authorId }
-        published.value = published.value + (questionNumber to remaining)
+    // Like the DAO: only an answer not reported yet is marked, so a first report stays.
+    override suspend fun markPublishedAnswerReported(
+        questionNumber: Int,
+        authorId: String,
+        reason: ReportReason,
+        comment: String?,
+    ) {
+        val marked = published.value[questionNumber].orEmpty().map {
+            if (it.authorId == authorId && it.myReportReason == null) {
+                it.copy(myReportReason = reason, myReportComment = comment)
+            } else {
+                it
+            }
+        }
+        published.value = published.value + (questionNumber to marked)
     }
 
     override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = publishedCounts

@@ -14,6 +14,7 @@ import com.pisa.app.feature.question.data.remote.PublishedAnswerCountRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.MyReport
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
 import com.pisa.app.feature.question.domain.entity.ReportReason
@@ -802,24 +803,40 @@ class OfflineFirstAnswerRepositoryTest {
     }
 
     @Test
-    fun `reportAnswer hides the reported answer from the cache`() = runTest {
+    fun `reportAnswer keeps the answer visible and marks it with the trimmed report`() = runTest {
         // Given
-        local.published.value = mapOf(
-            1 to listOf(
-                publishedLocal(1, "user-2", "Gemeldet", updatedAtMillis = 1_000),
-                publishedLocal(1, "user-3", "Bleibt", updatedAtMillis = 2_000),
-            ),
-        )
+        val other = publishedLocal(1, "user-3", "Bleibt", updatedAtMillis = 2_000)
+        local.published.value = mapOf(1 to listOf(publishedLocal(1, "user-2", "Gemeldet", updatedAtMillis = 1_000), other))
 
         // When
-        repository.reportAnswer(1, "user-2", ReportReason.INAPPROPRIATE, comment = null)
+        repository.reportAnswer(1, "user-2", ReportReason.INAPPROPRIATE, comment = "  Beleidigend ")
 
         // Then
-        assertEquals(listOf("user-3"), local.published.value.getValue(1).map { it.authorId })
+        val cached = local.published.value.getValue(1)
+        assertEquals(
+            publishedLocal(1, "user-2", "Gemeldet", updatedAtMillis = 1_000)
+                .copy(myReportReason = ReportReason.INAPPROPRIATE, myReportComment = "Beleidigend"),
+            cached.first { it.authorId == "user-2" },
+        )
+        assertEquals(other, cached.first { it.authorId == "user-3" })
     }
 
     @Test
-    fun `a failed report keeps the answer in the cache`() = runTest {
+    fun `reportAnswer marks a report with a blank comment without a comment`() = runTest {
+        // Given
+        local.published.value = mapOf(1 to listOf(publishedLocal(1, "user-2", "Antwort", updatedAtMillis = 1_000)))
+
+        // When
+        repository.reportAnswer(1, "user-2", ReportReason.SPAM, comment = "   ")
+
+        // Then
+        val cached = local.published.value.getValue(1).single()
+        assertEquals(ReportReason.SPAM, cached.myReportReason)
+        assertNull(cached.myReportComment)
+    }
+
+    @Test
+    fun `a failed report leaves the answer unmarked`() = runTest {
         // Given
         val cached = listOf(publishedLocal(1, "user-2", "Antwort", updatedAtMillis = 1_000))
         local.published.value = mapOf(1 to cached)
@@ -831,6 +848,40 @@ class OfflineFirstAnswerRepositoryTest {
         // Then
         assertIs<ReportLimitReachedException>(result.exceptionOrNull())
         assertEquals(cached, local.published.value[1])
+    }
+
+    @Test
+    fun `observePublishedAnswers exposes the users report`() = runTest {
+        // Given
+        local.published.value = mapOf(1 to listOf(publishedLocal(1, "user-2", "Antwort", updatedAtMillis = 1_000)))
+        repository.reportAnswer(1, "user-2", ReportReason.WRONG_OR_DANGEROUS, comment = "Giftig")
+
+        // When / Then
+        repository.observePublishedAnswers(1).test {
+            assertEquals(MyReport(ReportReason.WRONG_OR_DANGEROUS, "Giftig"), awaitItem().single().myReport)
+        }
+    }
+
+    @Test
+    fun `syncPublishedAnswers pulls the users own report of an answer`() = runTest {
+        // Given: reported earlier, e.g. on another device
+        remote.publishedRows[1] = listOf(
+            publishedRemote("user-2", "Gemeldet", updatedAtMillis = 1_000)
+                .copy(myReportReason = "wrong_or_dangerous", myReportComment = "Giftig"),
+            publishedRemote("user-3", "Nicht gemeldet", updatedAtMillis = 2_000),
+            publishedRemote("user-4", "Neuer Grund", updatedAtMillis = 3_000).copy(myReportReason = "harassment"),
+        )
+
+        // When
+        repository.syncPublishedAnswers(1)
+
+        // Then: an unknown reason still marks the answer
+        repository.observePublishedAnswers(1).test {
+            val reports = awaitItem().associate { it.authorId to it.myReport }
+            assertEquals(MyReport(ReportReason.WRONG_OR_DANGEROUS, "Giftig"), reports["user-2"])
+            assertNull(reports["user-3"])
+            assertEquals(MyReport(ReportReason.OTHER, comment = null), reports["user-4"])
+        }
     }
 
     // ---------------------------------------------------------------------------------------------

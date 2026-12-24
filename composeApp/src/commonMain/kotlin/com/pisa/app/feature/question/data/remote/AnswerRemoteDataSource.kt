@@ -73,13 +73,18 @@ data class PublishedAnswerCountRemoteDto(
     @SerialName("answer_count") val answerCount: Int,
 )
 
-/** Another user's published answer as returned by the backend function `published_answers`. */
+/**
+ * Another user's published answer as returned by the backend function `published_answers`. [myReportReason] /
+ * [myReportComment] are set if the caller reported it.
+ */
 @Serializable
 data class PublishedAnswerRemoteDto(
     @SerialName("author_id") val authorId: String,
     @SerialName("author_name") val authorName: String,
     val text: String,
     @SerialName("updated_at") val updatedAt: String,
+    @SerialName("my_report_reason") val myReportReason: String? = null,
+    @SerialName("my_report_comment") val myReportComment: String? = null,
 )
 
 /**
@@ -104,7 +109,8 @@ interface AnswerRemoteDataSource {
 
     /**
      * Reports another user's published answer. Reporting it again, or an answer that is already offline, is not
-     * an error (nothing more to do). Fails with [ReportLimitReachedException] after too many reports today.
+     * an error (nothing more to do; a repeated report keeps the first one). Fails with [ReportLimitReachedException]
+     * after too many reports today.
      */
     suspend fun report(report: AnswerReportRemoteDto)
 }

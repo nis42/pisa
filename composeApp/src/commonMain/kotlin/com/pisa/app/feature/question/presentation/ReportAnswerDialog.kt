@@ -31,6 +31,11 @@ import com.pisa.app.resources.answer_cancel
 import com.pisa.app.resources.report_comment
 import com.pisa.app.resources.report_dialog_text
 import com.pisa.app.resources.report_dialog_title
+import com.pisa.app.resources.report_info_close
+import com.pisa.app.resources.report_info_comment
+import com.pisa.app.resources.report_info_reason
+import com.pisa.app.resources.report_info_text
+import com.pisa.app.resources.report_info_title
 import com.pisa.app.resources.report_reason_inappropriate
 import com.pisa.app.resources.report_reason_other
 import com.pisa.app.resources.report_reason_spam
@@ -105,6 +110,35 @@ internal fun ReportAnswerDialog(
                 Text(stringResource(Res.string.answer_cancel))
             }
         },
+    )
+}
+
+/** Shows the user's own report of an answer (read-only); moderators are still to decide. */
+@Composable
+internal fun MyReportDialog(reason: ReportReason, comment: String?, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.report_info_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(Res.string.report_info_reason, stringResource(reason.label())),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                comment?.let {
+                    Text(
+                        text = stringResource(Res.string.report_info_comment, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    text = stringResource(Res.string.report_info_text),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.report_info_close)) } },
     )
 }
 

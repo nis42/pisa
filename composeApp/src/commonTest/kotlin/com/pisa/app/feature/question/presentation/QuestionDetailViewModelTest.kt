@@ -7,6 +7,7 @@ import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
 import com.pisa.app.feature.auth.fake.FakeProfileRepository
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.MyReport
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
@@ -105,6 +106,33 @@ class QuestionDetailViewModelTest {
         assertEquals(listOf<String?>("giftig"), answers.reportComments)
         assertEquals(ReportOutcome.SENT, viewModel.uiState.value.reportOutcome)
         assertFalse(viewModel.uiState.value.isReporting)
+    }
+
+    @Test
+    fun `an answer the user reported is shown marked with the report`() = runTest(testDispatcher) {
+        // Given
+        answers.publishedAnswers.value = mapOf(
+            1 to listOf(
+                PublishedAnswer(
+                    questionNumber = 1,
+                    authorId = "user-2",
+                    authorName = "Anni",
+                    text = "Antwort",
+                    updatedAt = Instant.fromEpochMilliseconds(0),
+                    myReport = MyReport(reason = ReportReason.SPAM, comment = "Werbung"),
+                ),
+            ),
+        )
+
+        // When
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // Then: still listed, with the report
+        val answer = viewModel.uiState.value.publishedAnswers.single()
+        assertTrue(answer.isReportedByMe)
+        assertEquals(ReportReason.SPAM, answer.myReportReason)
+        assertEquals("Werbung", answer.myReportComment)
     }
 
     @Test

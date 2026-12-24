@@ -117,14 +117,20 @@
     <string name="report_answer_menu">Weitere Aktionen</string>
     <string name="report_answer">Melden</string>
     <string name="report_dialog_title">Antwort melden</string>
-    <string name="report_dialog_text">Was stimmt mit dieser Antwort nicht? Moderatoren prüfen deine Meldung. Für dich wird die Antwort sofort ausgeblendet.</string>
+    <string name="report_dialog_text">Was stimmt mit dieser Antwort nicht? Moderatoren prüfen deine Meldung.</string>
     <string name="report_reason_inappropriate">Unangemessen oder beleidigend</string>
     <string name="report_reason_wrong_or_dangerous">Fachlich falsch oder gefährlich</string>
     <string name="report_reason_spam">Werbung oder Spam</string>
     <string name="report_reason_other">Sonstiges</string>
     <string name="report_comment">Kommentar (optional)</string>
     <string name="report_send">Melden</string>
-    <string name="report_sent">Danke! Die Antwort wurde gemeldet und ist für dich ausgeblendet.</string>
+    <string name="report_sent">Danke! Die Antwort ist gemeldet. Über die Fahne kannst du deine Meldung ansehen.</string>
+    <string name="report_marked">Von dir gemeldet</string>
+    <string name="report_info_title">Von dir gemeldet</string>
+    <string name="report_info_reason">Grund: %1$s</string>
+    <string name="report_info_comment">Kommentar: „%1$s“</string>
+    <string name="report_info_text">Moderatoren prüfen deine Meldung. Sobald sie entschieden haben, verschwindet die Markierung.</string>
+    <string name="report_info_close">Schließen</string>
     <string name="report_limit_reached">Du hast heute schon sehr viele Antworten gemeldet. Bitte versuche es morgen wieder.</string>
     <string name="report_failed">Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung.</string>
 

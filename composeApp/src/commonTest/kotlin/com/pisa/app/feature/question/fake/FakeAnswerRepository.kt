@@ -2,6 +2,7 @@ package com.pisa.app.feature.question.fake
 
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.MyReport
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
@@ -132,7 +133,10 @@ class FakeAnswerRepository(
 
     var reportResult: Result<Unit> = Result.success(Unit)
 
-    /** Like the real repository: a successful report hides the answer from [publishedAnswers]. */
+    /**
+     * Like the real repository: a successful report marks the answer in [publishedAnswers] with the user's report
+     * (blank comment = none); an answer reported before keeps its first report.
+     */
     override suspend fun reportAnswer(
         questionNumber: Int,
         authorId: String,
@@ -142,8 +146,11 @@ class FakeAnswerRepository(
         reports += Triple(questionNumber, authorId, reason)
         reportComments += comment
         if (reportResult.isSuccess) {
-            val remaining = publishedAnswers.value[questionNumber].orEmpty().filter { it.authorId != authorId }
-            publishedAnswers.value = publishedAnswers.value + (questionNumber to remaining)
+            val report = MyReport(reason, comment?.trim()?.ifEmpty { null })
+            val marked = publishedAnswers.value[questionNumber].orEmpty().map {
+                if (it.authorId == authorId && it.myReport == null) it.copy(myReport = report) else it
+            }
+            publishedAnswers.value = publishedAnswers.value + (questionNumber to marked)
         }
         return reportResult
     }
