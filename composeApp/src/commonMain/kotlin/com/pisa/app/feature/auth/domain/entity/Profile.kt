@@ -33,6 +33,13 @@ object DisplayName {
     fun isValid(name: String): Boolean = name.length in MIN_LENGTH..MAX_LENGTH
 }
 
+/** Another user already has this display name (names are unique, ignoring case and surrounding spaces). */
+class DisplayNameTakenException : IllegalStateException("display name is already taken")
+
+/** Changing the display name needs a connection: its uniqueness is checked by the backend. */
+class DisplayNameNeedsConnectionException(cause: Throwable) :
+    IllegalStateException("changing the display name needs a connection", cause)
+
 /** The display name is too short or too long (see [DisplayName]). */
 class InvalidDisplayNameException :
     IllegalArgumentException("display name must be ${DisplayName.MIN_LENGTH}-${DisplayName.MAX_LENGTH} characters")

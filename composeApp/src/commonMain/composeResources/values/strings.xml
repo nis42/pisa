@@ -66,6 +66,10 @@
     <string name="question_list_title">Fragen</string>
     <string name="question_list_empty">Keine Fragen vorhanden</string>
     <string name="question_list_points">%1$d P.</string>
+    <plurals name="question_list_answer_count">
+        <item quantity="one">%1$d Antwort</item>
+        <item quantity="other">%1$d Antworten</item>
+    </plurals>
     <string name="question_list_sync_error">Fragen konnten nicht geladen werden: %1$s</string>
     <string name="question_list_retry">Erneut versuchen</string>
     <string name="question_list_search_hint">Text oder Nummer suchen...</string>
@@ -131,6 +135,8 @@
     <string name="account_display_name">Anzeigename</string>
     <string name="account_display_name_hint">Wird bei deinen veröffentlichten Antworten angezeigt.</string>
     <string name="account_display_name_invalid">Der Anzeigename muss %1$d bis %2$d Zeichen lang sein.</string>
+    <string name="account_display_name_taken">Diesen Anzeigenamen gibt es schon. Bitte wähle einen anderen.</string>
+    <string name="account_display_name_needs_connection">Um den Anzeigenamen zu ändern, brauchst du eine Internetverbindung.</string>
     <string name="account_publish_by_default">Neue Antworten veröffentlichen</string>
     <string name="account_publish_by_default_hint">Voreinstellung für neue Antworten. Du kannst es bei jeder Antwort einzeln ändern.</string>
     <string name="account_profile_save">Profil speichern</string>

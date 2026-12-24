@@ -5,9 +5,11 @@ import com.pisa.app.core.auth.AuthSession
 import com.pisa.app.core.auth.FakeSessionStore
 import com.pisa.app.core.sync.SyncStatus
 import com.pisa.app.feature.question.data.local.AnswerDto
+import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.local.PublishedAnswerDto
 import com.pisa.app.feature.question.data.mapper.toEntity
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDto
+import com.pisa.app.feature.question.data.remote.PublishedAnswerCountRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
@@ -761,6 +763,50 @@ class OfflineFirstAnswerRepositoryTest {
                 awaitItem(),
             )
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Published answer counts
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    fun `observePublishedAnswerCounts maps the cached counts by question`() = runTest {
+        // Given
+        local.publishedCounts.value = listOf(PublishedAnswerCountDto(3, 2), PublishedAnswerCountDto(7, 1))
+
+        // When / Then
+        repository.observePublishedAnswerCounts().test {
+            assertEquals(mapOf(3 to 2, 7 to 1), awaitItem())
+        }
+    }
+
+    @Test
+    fun `syncPublishedAnswerCounts replaces all cached counts`() = runTest {
+        // Given: question 5 lost its last published answer, question 3 got one more
+        local.publishedCounts.value = listOf(PublishedAnswerCountDto(3, 1), PublishedAnswerCountDto(5, 1))
+        remote.publishedCounts += listOf(PublishedAnswerCountRemoteDto(3, 2), PublishedAnswerCountRemoteDto(7, 1))
+
+        // When
+        val result = repository.syncPublishedAnswerCounts()
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals(listOf(PublishedAnswerCountDto(3, 2), PublishedAnswerCountDto(7, 1)), local.publishedCounts.value)
+    }
+
+    @Test
+    fun `syncPublishedAnswerCounts failure keeps the cached counts`() = runTest {
+        // Given
+        val cached = listOf(PublishedAnswerCountDto(3, 1))
+        local.publishedCounts.value = cached
+        remote.error = IllegalStateException("offline")
+
+        // When
+        val result = repository.syncPublishedAnswerCounts()
+
+        // Then
+        assertTrue(result.isFailure)
+        assertEquals(cached, local.publishedCounts.value)
     }
 
     @Test

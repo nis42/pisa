@@ -73,16 +73,6 @@ Stand: Nutzer reichen einzelne Antworten zur Veröffentlichung ein (Voreinstellu
   - App: "Melden"-Menü an jeder fremden Antwort, Dialog mit Grund. Gemeldete Antwort lokal sofort ausblenden.
   - Admins sehen Meldungen in der Prüf-Oberfläche (siehe oben). Später optional automatische Vorprüfung
     (z. B. Moderations-API per Edge Function) vor dem manuellen Review.
-- [ ] **Anzeigenamen eindeutig machen**: jeden Namen nur einmal (Groß-/Kleinschreibung und Leerzeichen am Rand egal).
-  - Backend: Unique-Index auf `lower(btrim(display_name))`.
-  - Offline-Speichern verträgt sich nicht mit Eindeutigkeit: Namen nur online setzen (Verfügbarkeit prüfen, dann
-    speichern), Fehler "Name schon vergeben" im Konto anzeigen. Die Voreinstellung "veröffentlichen" bleibt
-    offline-fähig.
-  - Vorhandene Dubletten vor dem Index auflösen (z. B. Zahl anhängen).
-- [ ] **Anzahl der Antworten in der Fragenliste** anzeigen (veröffentlichte Antworten pro Frage).
-  - Backend: Funktion `published_answer_counts()` (question_number, count) oder Spalte, die per Trigger gepflegt wird.
-  - App: Zähler mit dem Fragenkatalog synchronisieren und in Room cachen (offline-first), in der Liste als kleines
-    Badge neben den Punkten.
 - [ ] Mehr als 500 veröffentlichte Antworten pro Frage: `published_answers()` begrenzt auf 500, ggf. Paging.
 
 ## Gestaltung: Light Theme optimieren

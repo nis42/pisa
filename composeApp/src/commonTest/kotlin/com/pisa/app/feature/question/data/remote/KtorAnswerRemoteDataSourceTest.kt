@@ -116,6 +116,28 @@ class KtorAnswerRemoteDataSourceTest {
     }
 
     @Test
+    fun `fetchPublishedCounts calls the published_answer_counts function`() = runTest {
+        val body = """[{"question_number":3,"answer_count":2},{"question_number":7,"answer_count":1}]"""
+
+        val result = dataSource(body = body).fetchPublishedCounts()
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Get, request.method)
+        assertEquals("/rest/v1/rpc/published_answer_counts", request.url.encodedPath)
+        assertEquals(
+            listOf(PublishedAnswerCountRemoteDto(3, 2), PublishedAnswerCountRemoteDto(7, 1)),
+            result,
+        )
+    }
+
+    @Test
+    fun `a failing fetchPublishedCounts fails so the cached counts stay`() = runTest {
+        val dataSource = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
+
+        assertFailsWith<ResponseException> { dataSource.fetchPublishedCounts() }
+    }
+
+    @Test
     fun `a failing fetchPublished fails so the cached answers stay`() = runTest {
         val dataSource = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
 

@@ -6,6 +6,7 @@ import com.pisa.app.core.util.AppLog
 import com.pisa.app.core.util.suspendRunCatching
 import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.AnswerLocalDataSource
+import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.mapper.toDto
 import com.pisa.app.feature.question.data.mapper.toEntity
 import com.pisa.app.feature.question.data.mapper.toPushDto
@@ -104,6 +105,15 @@ class OfflineFirstAnswerRepository(
         local.replacePublishedAnswers(questionNumber, answers.map { it.toDto(questionNumber) })
         AppLog.info(TAG, "pulled ${answers.size} published answer(s) to question $questionNumber")
     }.onFailure { AppLog.warn(TAG, "pulling published answers to question $questionNumber failed", it) }
+
+    override fun observePublishedAnswerCounts(): Flow<Map<Int, Int>> =
+        local.observePublishedAnswerCounts().map { counts -> counts.associate { it.questionNumber to it.count } }
+
+    override suspend fun syncPublishedAnswerCounts(): Result<Unit> = suspendRunCatching {
+        val counts = remote.fetchPublishedCounts()
+        local.replacePublishedAnswerCounts(counts.map { PublishedAnswerCountDto(it.questionNumber, it.answerCount) })
+        AppLog.info(TAG, "pulled published answer counts of ${counts.size} question(s)")
+    }.onFailure { AppLog.warn(TAG, "pulling published answer counts failed", it) }
 
     override suspend fun sync(): Result<Unit> = suspendRunCatching {
         val userId = sessions.get()?.userId

@@ -3,6 +3,7 @@ package com.pisa.app.feature.question.fake
 import com.pisa.app.core.sync.SyncStatus
 import com.pisa.app.feature.question.data.local.AnswerDto
 import com.pisa.app.feature.question.data.local.AnswerLocalDataSource
+import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.local.PublishedAnswerDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,9 @@ class FakeAnswerLocalDataSource(
 
     /** Cached published answers of other users, by question number. */
     val published = MutableStateFlow<Map<Int, List<PublishedAnswerDto>>>(emptyMap())
+
+    /** Cached published answer counts, replaced as a whole like the table. */
+    val publishedCounts = MutableStateFlow<List<PublishedAnswerCountDto>>(emptyList())
 
     /** When set, [upsert] throws it, e.g. to simulate a failing database write. */
     var upsertError: Exception? = null
@@ -92,6 +96,12 @@ class FakeAnswerLocalDataSource(
 
     override suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>) {
         published.value = published.value + (questionNumber to answers)
+    }
+
+    override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = publishedCounts
+
+    override suspend fun replacePublishedAnswerCounts(counts: List<PublishedAnswerCountDto>) {
+        publishedCounts.value = counts
     }
 
     private val AnswerDto.key: AnswerKey get() = AnswerKey(ownerId, questionNumber)

@@ -50,6 +50,13 @@ data class AnswerPushDto(
     @EncodeDefault val status: String = "private",
 )
 
+/** The number of published answers of a question, as returned by the backend function `published_answer_counts`. */
+@Serializable
+data class PublishedAnswerCountRemoteDto(
+    @SerialName("question_number") val questionNumber: Int,
+    @SerialName("answer_count") val answerCount: Int,
+)
+
 /** Another user's published answer as returned by the backend function `published_answers`. */
 @Serializable
 data class PublishedAnswerRemoteDto(
@@ -75,6 +82,9 @@ interface AnswerRemoteDataSource {
 
     /** Other users' published answers to the question, newest first (works signed out, too). */
     suspend fun fetchPublished(questionNumber: Int): List<PublishedAnswerRemoteDto>
+
+    /** How many published answers each question has; questions without any are left out. */
+    suspend fun fetchPublishedCounts(): List<PublishedAnswerCountRemoteDto>
 }
 
 @Single
@@ -106,5 +116,10 @@ class KtorAnswerRemoteDataSource(
         client.get("rest/v1/rpc/published_answers") {
             expectSuccess = true
             parameter("p_question_number", questionNumber)
+        }.body()
+
+    override suspend fun fetchPublishedCounts(): List<PublishedAnswerCountRemoteDto> =
+        client.get("rest/v1/rpc/published_answer_counts") {
+            expectSuccess = true
         }.body()
 }

@@ -34,12 +34,19 @@ interface AnswerLocalDataSource {
 
     /** Replaces the cached published answers of the question with [answers]. */
     suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>)
+
+    /** How many published answers each question has, as last pulled; questions without any are left out. */
+    fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>>
+
+    /** Replaces all cached counts with [counts]. */
+    suspend fun replacePublishedAnswerCounts(counts: List<PublishedAnswerCountDto>)
 }
 
 @Single
 class RoomAnswerLocalDataSource(
     private val dao: AnswerDao,
     private val publishedDao: PublishedAnswerDao,
+    private val countDao: PublishedAnswerCountDao,
 ) : AnswerLocalDataSource {
     override fun observeAnswer(ownerId: String, questionNumber: Int): Flow<AnswerDto?> =
         dao.observe(ownerId, questionNumber)
@@ -63,4 +70,8 @@ class RoomAnswerLocalDataSource(
 
     override suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>) =
         publishedDao.replaceForQuestion(questionNumber, answers)
+
+    override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = countDao.observeAll()
+
+    override suspend fun replacePublishedAnswerCounts(counts: List<PublishedAnswerCountDto>) = countDao.replaceAll(counts)
 }

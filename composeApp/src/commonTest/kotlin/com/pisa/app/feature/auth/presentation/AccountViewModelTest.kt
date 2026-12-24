@@ -2,6 +2,8 @@ package com.pisa.app.feature.auth.presentation
 
 import com.pisa.app.feature.auth.domain.entity.AuthError
 import com.pisa.app.feature.auth.domain.entity.AuthException
+import com.pisa.app.feature.auth.domain.entity.DisplayNameNeedsConnectionException
+import com.pisa.app.feature.auth.domain.entity.DisplayNameTakenException
 import com.pisa.app.feature.auth.domain.entity.Profile
 import com.pisa.app.feature.auth.domain.entity.SignUpResult
 import com.pisa.app.feature.auth.domain.entity.User
@@ -328,6 +330,41 @@ class AccountViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(ProfileError.SAVE_FAILED, state.profileError)
         assertEquals("Nils", state.displayNameInput)
+    }
+
+    @Test
+    fun `a display name that is taken is reported at the name`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        profiles.saveResult = Result.failure(DisplayNameTakenException())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("Nils"))
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(ProfileError.DISPLAY_NAME_TAKEN, viewModel.uiState.value.profileError)
+        assertEquals("Nils", viewModel.uiState.value.displayNameInput)
+    }
+
+    @Test
+    fun `changing the name offline asks for a connection`() = runTest(testDispatcher) {
+        // Given
+        signedInWithProfile(Profile.Empty)
+        profiles.saveResult = Result.failure(DisplayNameNeedsConnectionException(IllegalStateException("offline")))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(AccountAction.DisplayNameChanged("Nils"))
+        viewModel.onAction(AccountAction.SaveProfile)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(ProfileError.DISPLAY_NAME_NEEDS_CONNECTION, viewModel.uiState.value.profileError)
     }
 
     @Test

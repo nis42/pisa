@@ -46,6 +46,8 @@ import com.pisa.app.resources.account_confirmation_pending
 import com.pisa.app.resources.account_display_name
 import com.pisa.app.resources.account_display_name_hint
 import com.pisa.app.resources.account_display_name_invalid
+import com.pisa.app.resources.account_display_name_needs_connection
+import com.pisa.app.resources.account_display_name_taken
 import com.pisa.app.resources.account_email
 import com.pisa.app.resources.account_error_email_not_confirmed
 import com.pisa.app.resources.account_error_email_taken
@@ -127,21 +129,20 @@ private fun SignedIn(state: AccountUiState, onAction: (AccountAction) -> Unit) {
 @Composable
 private fun ProfileForm(state: AccountUiState, onAction: (AccountAction) -> Unit) {
     Text(stringResource(Res.string.account_profile_title), style = MaterialTheme.typography.titleMedium)
-    val nameInvalid = state.profileError == ProfileError.INVALID_DISPLAY_NAME
+    // Problems with the name are shown at the field; other save errors below the form.
+    val nameError = when (state.profileError) {
+        ProfileError.INVALID_DISPLAY_NAME ->
+            stringResource(Res.string.account_display_name_invalid, DisplayName.MIN_LENGTH, DisplayName.MAX_LENGTH)
+        ProfileError.DISPLAY_NAME_TAKEN -> stringResource(Res.string.account_display_name_taken)
+        ProfileError.DISPLAY_NAME_NEEDS_CONNECTION -> stringResource(Res.string.account_display_name_needs_connection)
+        ProfileError.SAVE_FAILED, null -> null
+    }
     OutlinedTextField(
         value = state.displayNameInput,
         onValueChange = { onAction(AccountAction.DisplayNameChanged(it)) },
         label = { Text(stringResource(Res.string.account_display_name)) },
-        supportingText = {
-            Text(
-                if (nameInvalid) {
-                    stringResource(Res.string.account_display_name_invalid, DisplayName.MIN_LENGTH, DisplayName.MAX_LENGTH)
-                } else {
-                    stringResource(Res.string.account_display_name_hint)
-                },
-            )
-        },
-        isError = nameInvalid,
+        supportingText = { Text(nameError ?: stringResource(Res.string.account_display_name_hint)) },
+        isError = nameError != null,
         singleLine = true,
         enabled = !state.isSavingProfile,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

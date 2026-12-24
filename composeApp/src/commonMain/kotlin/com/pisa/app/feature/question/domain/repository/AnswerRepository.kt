@@ -40,4 +40,10 @@ interface AnswerRepository {
 
     /** Pulls the published answers to the question; on failure the cached ones stay as they are. */
     suspend fun syncPublishedAnswers(questionNumber: Int): Result<Unit>
+
+    /** Emits how many published answers each question has (by question number), as last pulled. */
+    fun observePublishedAnswerCounts(): Flow<Map<Int, Int>>
+
+    /** Pulls the published answer counts of all questions; on failure the cached ones stay as they are. */
+    suspend fun syncPublishedAnswerCounts(): Result<Unit>
 }

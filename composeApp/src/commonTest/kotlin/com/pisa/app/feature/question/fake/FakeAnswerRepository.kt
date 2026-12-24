@@ -108,4 +108,18 @@ class FakeAnswerRepository(
         syncPublishedGate?.await()
         return syncPublishedResult
     }
+
+    /** Published answer counts by question number; tests set them directly. */
+    val publishedAnswerCounts = MutableStateFlow<Map<Int, Int>>(emptyMap())
+
+    override fun observePublishedAnswerCounts(): Flow<Map<Int, Int>> = publishedAnswerCounts
+
+    var syncPublishedCountsResult: Result<Unit> = Result.success(Unit)
+    var syncPublishedCountsCalls: Int = 0
+        private set
+
+    override suspend fun syncPublishedAnswerCounts(): Result<Unit> {
+        syncPublishedCountsCalls++
+        return syncPublishedCountsResult
+    }
 }

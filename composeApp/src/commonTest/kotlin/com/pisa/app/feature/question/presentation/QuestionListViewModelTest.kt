@@ -5,7 +5,9 @@ import app.cash.turbine.test
 import com.pisa.app.feature.question.domain.entity.Question
 import com.pisa.app.feature.question.domain.entity.QuestionSearchQuery
 import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
+import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswerCountsUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswerCountsUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import com.pisa.app.feature.question.fake.FakeAnswerRepository
 import com.pisa.app.feature.question.fake.FakeQuestionRepository
@@ -47,9 +49,52 @@ class QuestionListViewModelTest {
 
     private fun viewModel(repository: FakeQuestionRepository) = QuestionListViewModel(
         getPagedQuestions = GetPagedQuestionsUseCase(repository),
+        observePublishedAnswerCounts = ObservePublishedAnswerCountsUseCase(answers),
         syncQuestions = SyncQuestionsUseCase(repository),
         syncAnswers = SyncAnswersUseCase(answers),
+        syncPublishedAnswerCounts = SyncPublishedAnswerCountsUseCase(answers),
     )
+
+    @Test
+    fun `shows the number of published answers of each question`() = runTest(testDispatcher) {
+        // Given
+        val repository = FakeQuestionRepository(
+            initial = listOf(
+                Question(number = 1, text = "Erste Frage", points = 3),
+                Question(number = 2, text = "Zweite Frage", points = 5),
+            ),
+        )
+        answers.publishedAnswerCounts.value = mapOf(2 to 4)
+        val viewModel = viewModel(repository)
+
+        // When
+        val snapshot = viewModel.questions.asSnapshot()
+
+        // Then: questions without published answers have 0
+        assertEquals(
+            listOf(
+                QuestionUiModel(number = 1, text = "Erste Frage", points = 3, publishedAnswerCount = 0),
+                QuestionUiModel(number = 2, text = "Zweite Frage", points = 5, publishedAnswerCount = 4),
+            ),
+            snapshot,
+        )
+    }
+
+    @Test
+    fun `pulls the answer counts on start and on retry and a failure is not shown`() = runTest(testDispatcher) {
+        // Given
+        answers.syncPublishedCountsResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel(FakeQuestionRepository())
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionListAction.Retry)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(2, answers.syncPublishedCountsCalls)
+        assertEquals(QuestionListUiState(), viewModel.uiState.value)
+    }
 
     @Test
     fun `syncs on start and is idle afterwards`() = runTest(testDispatcher) {
