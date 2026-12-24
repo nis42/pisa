@@ -1,0 +1,13 @@
+#!/bin/sh
+# This repository is public: commit messages must not contain email addresses, and no co-author trailers
+# (they always carry one). Comment lines (#) are ignored, as git strips them.
+message=$(grep -v '^#' "$1")
+if printf '%s\n' "$message" | grep -qiE '^co-authored-by:'; then
+  echo "Commit rejected: remove the Co-authored-by line(s) from the message." >&2
+  exit 1
+fi
+if printf '%s\n' "$message" | grep -qE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'; then
+  echo "Commit rejected: the message contains an email address:" >&2
+  printf '%s\n' "$message" | grep -nE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' >&2
+  exit 1
+fi
