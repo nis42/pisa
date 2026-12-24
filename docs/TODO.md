@@ -60,8 +60,18 @@ Freigeben, Ablehnen mit Begründung, Meldungen verwerfen. Nutzer melden fremde A
 - [ ] Autoren benachrichtigen, wenn eine Antwort freigegeben oder abgelehnt wurde (bisher sehen sie es erst nach dem
       nächsten Sync am Badge).
 
-- [ ] Voting als eigenes Feature: Vorschlag "hilfreich"-Upvotes (kein Downvote), Sortierung danach, Zahl evtl. nur
-      für den Autor sichtbar. Eigene Tabelle `answer_votes` (eine Stimme pro Nutzer und Antwort).
+- [ ] **Antworten anderer liken** (kleines Herz, statt eines Up-/Down-Votings).
+  - An jeder fremden veröffentlichten Antwort ein kleines Herz-Icon zum Liken/Entliken (nur angemeldet, nicht die
+    eigene Antwort). Gelikte Antworten sind die Favoriten des Nutzers.
+  - Im Bereich "Antworten anderer" ein Umschalter "Alle" / "Favoriten": icon-basiert (z. B. Liste / Herz),
+    dezent neben der Überschrift, nicht dominant.
+  - Backend: Tabelle `answer_likes` (author_id + question_number der Antwort, user_id, created_at), Primary Key auf
+    (Antwort, user_id); RLS: nur eigene Likes schreiben/löschen. `published_answers()` liefert zusätzlich
+    `liked_by_me` (und evtl. `like_count`).
+  - App offline-first: Likes lokal speichern (PENDING) und synchronisieren, wie Antworten. Der Favoriten-Filter
+    funktioniert offline auf dem Cache.
+  - Offen: Like-Zahl öffentlich zeigen und danach sortieren? (Vorsicht vor Beliebtheitswettbewerb, siehe Diskussion
+    zu Instagram; evtl. Zahl nur für den Autor.)
 - [ ] Mehr als 500 veröffentlichte Antworten pro Frage: `published_answers()` begrenzt auf 500, ggf. Paging.
 
 ## Gestaltung: Light Theme optimieren
