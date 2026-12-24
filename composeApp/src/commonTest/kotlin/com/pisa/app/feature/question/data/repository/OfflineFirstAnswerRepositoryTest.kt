@@ -9,16 +9,20 @@ import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.local.PublishedAnswerDto
 import com.pisa.app.feature.question.data.mapper.toEntity
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDto
+import com.pisa.app.feature.question.data.remote.AnswerReportRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerCountRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.fake.FakeAnswerLocalDataSource
 import com.pisa.app.feature.question.fake.FakeAnswerRemoteDataSource
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -763,6 +767,70 @@ class OfflineFirstAnswerRepositoryTest {
                 awaitItem(),
             )
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Reporting
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    fun `reportAnswer sends the report in the backends spelling`() = runTest {
+        // When
+        val result = repository.reportAnswer(1, "user-2", ReportReason.WRONG_OR_DANGEROUS, comment = "Giftig!")
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals(
+            listOf(AnswerReportRemoteDto(authorId = "user-2", questionNumber = 1, reason = "wrong_or_dangerous", comment = "Giftig!")),
+            remote.reports,
+        )
+    }
+
+    @Test
+    fun `reportAnswer maps every reason`() = runTest {
+        ReportReason.entries.forEach { reason -> repository.reportAnswer(1, "user-2", reason, comment = null) }
+
+        assertEquals(listOf("inappropriate", "wrong_or_dangerous", "spam", "other"), remote.reports.map { it.reason })
+    }
+
+    @Test
+    fun `reportAnswer sends a blank comment as none`() = runTest {
+        repository.reportAnswer(1, "user-2", ReportReason.SPAM, comment = "   ")
+        repository.reportAnswer(1, "user-3", ReportReason.SPAM, comment = null)
+
+        assertEquals(listOf<String?>(null, null), remote.reports.map { it.comment })
+    }
+
+    @Test
+    fun `reportAnswer hides the reported answer from the cache`() = runTest {
+        // Given
+        local.published.value = mapOf(
+            1 to listOf(
+                publishedLocal(1, "user-2", "Gemeldet", updatedAtMillis = 1_000),
+                publishedLocal(1, "user-3", "Bleibt", updatedAtMillis = 2_000),
+            ),
+        )
+
+        // When
+        repository.reportAnswer(1, "user-2", ReportReason.INAPPROPRIATE, comment = null)
+
+        // Then
+        assertEquals(listOf("user-3"), local.published.value.getValue(1).map { it.authorId })
+    }
+
+    @Test
+    fun `a failed report keeps the answer in the cache`() = runTest {
+        // Given
+        val cached = listOf(publishedLocal(1, "user-2", "Antwort", updatedAtMillis = 1_000))
+        local.published.value = mapOf(1 to cached)
+        remote.reportError = ReportLimitReachedException()
+
+        // When
+        val result = repository.reportAnswer(1, "user-2", ReportReason.SPAM, comment = null)
+
+        // Then
+        assertIs<ReportLimitReachedException>(result.exceptionOrNull())
+        assertEquals(cached, local.published.value[1])
     }
 
     // ---------------------------------------------------------------------------------------------

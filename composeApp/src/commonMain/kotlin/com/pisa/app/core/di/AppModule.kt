@@ -6,6 +6,7 @@ import com.pisa.app.core.database.DatabaseModule
 import com.pisa.app.core.network.NetworkModule
 import com.pisa.app.core.time.TimeModule
 import com.pisa.app.feature.auth.di.AuthFeatureModule
+import com.pisa.app.feature.moderation.di.ModerationModule
 import com.pisa.app.feature.question.di.QuestionModule
 import com.pisa.app.feature.quiz.di.QuizModule
 import org.koin.core.annotation.KoinApplication
@@ -27,6 +28,7 @@ import org.koin.core.annotation.Module
         AuthFeatureModule::class,
         QuestionModule::class,
         QuizModule::class,
+        ModerationModule::class,
     ],
 )
 class AppModule

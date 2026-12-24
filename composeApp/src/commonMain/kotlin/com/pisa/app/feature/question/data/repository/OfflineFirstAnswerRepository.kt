@@ -10,10 +10,13 @@ import com.pisa.app.feature.question.data.local.PublishedAnswerCountDto
 import com.pisa.app.feature.question.data.mapper.toDto
 import com.pisa.app.feature.question.data.mapper.toEntity
 import com.pisa.app.feature.question.data.mapper.toPushDto
+import com.pisa.app.feature.question.data.mapper.toRemote
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDataSource
+import com.pisa.app.feature.question.data.remote.AnswerReportRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -114,6 +117,26 @@ class OfflineFirstAnswerRepository(
         local.replacePublishedAnswerCounts(counts.map { PublishedAnswerCountDto(it.questionNumber, it.answerCount) })
         AppLog.info(TAG, "pulled published answer counts of ${counts.size} question(s)")
     }.onFailure { AppLog.warn(TAG, "pulling published answer counts failed", it) }
+
+    // Online only: a report has to reach moderators, so there is no point in queueing it.
+    override suspend fun reportAnswer(
+        questionNumber: Int,
+        authorId: String,
+        reason: ReportReason,
+        comment: String?,
+    ): Result<Unit> = suspendRunCatching {
+        remote.report(
+            AnswerReportRemoteDto(
+                authorId = authorId,
+                questionNumber = questionNumber,
+                reason = reason.toRemote(),
+                comment = comment?.trim()?.ifEmpty { null },
+            ),
+        )
+        // The backend leaves it out of this user's published answers from now on.
+        local.deletePublishedAnswer(questionNumber, authorId)
+        AppLog.info(TAG, "reported the answer of $authorId to question $questionNumber")
+    }.onFailure { AppLog.warn(TAG, "reporting an answer to question $questionNumber failed", it) }
 
     override suspend fun sync(): Result<Unit> = suspendRunCatching {
         val userId = sessions.get()?.userId

@@ -9,6 +9,7 @@ import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import kotlin.time.Instant
 
 fun AnswerDto.toEntity(): Answer = Answer(
@@ -46,6 +47,14 @@ fun AnswerStatus.toRemote(): String = when (this) {
     AnswerStatus.IN_REVIEW -> "in_review"
     AnswerStatus.REJECTED -> "rejected"
     AnswerStatus.PUBLISHED -> "published"
+}
+
+/** The backend's spelling of [ReportReason]. */
+fun ReportReason.toRemote(): String = when (this) {
+    ReportReason.INAPPROPRIATE -> "inappropriate"
+    ReportReason.WRONG_OR_DANGEROUS -> "wrong_or_dangerous"
+    ReportReason.SPAM -> "spam"
+    ReportReason.OTHER -> "other"
 }
 
 /** Unknown values (a newer backend) count as [AnswerStatus.PRIVATE], the status that shows the least. */

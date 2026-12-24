@@ -17,12 +17,16 @@ import com.pisa.app.feature.question.domain.entity.AnswerStatus
  * is the user's choice for new answers, the editor's initial "publish" value when there is no answer yet.
  *
  * [publishedAnswers] are other users' answers as last pulled; [publishedAnswersFailed] if the last pull
- * failed (the cached ones stay visible).
+ * failed (the cached ones stay visible). Signed-in users can report them: [isReporting] while a report is sent,
+ * [reportOutcome] once it is done, until the screen has shown it.
  *
  * [closeScreen] asks the screen to navigate up (after save-and-leave). [loadFailed] means the question or
  * answer could not be read; what was loaded before stays visible. [isRefreshing] is true while the user's
  * refresh runs; [refreshFailed] if the question could not be pulled.
  */
+/** How reporting an answer ended. */
+enum class ReportOutcome { SENT, LIMIT_REACHED, FAILED }
+
 @Immutable
 data class QuestionDetailUiState(
     val questionNumber: Int,
@@ -42,6 +46,8 @@ data class QuestionDetailUiState(
     val publishByDefault: Boolean = false,
     val publishedAnswers: List<PublishedAnswerUiModel> = emptyList(),
     val publishedAnswersFailed: Boolean = false,
+    val isReporting: Boolean = false,
+    val reportOutcome: ReportOutcome? = null,
     val loadFailed: Boolean = false,
     val isRefreshing: Boolean = false,
     val refreshFailed: Boolean = false,

@@ -2,6 +2,7 @@ package com.pisa.app.feature.question.data.remote
 
 import com.pisa.app.core.config.AppConfig
 import com.pisa.app.core.network.createHttpClient
+import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ResponseException
@@ -113,6 +114,59 @@ class KtorAnswerRemoteDataSourceTest {
             listOf(PublishedAnswerRemoteDto("user-2", "Pilzfreund", "Antwort", "2026-12-22T10:00:00+00:00")),
             result,
         )
+    }
+
+    private val report = AnswerReportRemoteDto(authorId = "user-2", questionNumber = 7, reason = "spam", comment = null)
+
+    @Test
+    fun `report inserts the report`() = runTest {
+        dataSource(status = HttpStatusCode.Created, body = "").report(report.copy(comment = "Werbung"))
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/rest/v1/answer_reports", request.url.encodedPath)
+        assertEquals("return=minimal", request.headers["Prefer"])
+        assertEquals(
+            """{"author_id":"user-2","question_number":7,"reason":"spam","comment":"Werbung"}""",
+            (request.body as TextContent).text,
+        )
+    }
+
+    @Test
+    fun `report sends a missing comment as null`() = runTest {
+        dataSource(status = HttpStatusCode.Created, body = "").report(report)
+
+        assertTrue((requests.single().body as TextContent).text.contains(""""comment":null"""))
+    }
+
+    @Test
+    fun `reporting the same answer again is not an error`() = runTest {
+        dataSource(status = HttpStatusCode.Conflict, body = """{"code":"23505"}""").report(report)
+    }
+
+    @Test
+    fun `reporting an answer that is no longer published is not an error`() = runTest {
+        dataSource(status = HttpStatusCode.BadRequest, body = """{"code":"P0001","message":"answer_not_published"}""")
+            .report(report)
+    }
+
+    @Test
+    fun `report fails when the daily limit is reached`() = runTest {
+        val dataSource = dataSource(
+            status = HttpStatusCode.BadRequest,
+            body = """{"code":"P0001","message":"report_limit_reached"}""",
+        )
+
+        assertFailsWith<ReportLimitReachedException> { dataSource.report(report) }
+    }
+
+    @Test
+    fun `other report errors are passed on`() = runTest {
+        val badRequest = dataSource(status = HttpStatusCode.BadRequest, body = """{"message":"check violation"}""")
+        assertFailsWith<ResponseException> { badRequest.report(report) }
+
+        val serverError = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
+        assertFailsWith<ResponseException> { serverError.report(report) }
     }
 
     @Test

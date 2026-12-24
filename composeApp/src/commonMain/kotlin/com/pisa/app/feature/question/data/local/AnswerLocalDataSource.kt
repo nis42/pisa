@@ -35,6 +35,9 @@ interface AnswerLocalDataSource {
     /** Replaces the cached published answers of the question with [answers]. */
     suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>)
 
+    /** Removes the cached published answer of [authorId] to the question. */
+    suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String)
+
     /** How many published answers each question has, as last pulled; questions without any are left out. */
     fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>>
 
@@ -70,6 +73,9 @@ class RoomAnswerLocalDataSource(
 
     override suspend fun replacePublishedAnswers(questionNumber: Int, answers: List<PublishedAnswerDto>) =
         publishedDao.replaceForQuestion(questionNumber, answers)
+
+    override suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String) =
+        publishedDao.delete(questionNumber, authorId)
 
     override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = countDao.observeAll()
 

@@ -175,7 +175,17 @@ private fun QuestionDetailContent(
                 }
             }
             StatusErrors(state = state)
-            PublishedAnswersSection(answers = state.publishedAnswers, loadFailed = state.publishedAnswersFailed)
+            PublishedAnswersSection(
+                answers = state.publishedAnswers,
+                loadFailed = state.publishedAnswersFailed,
+                canReport = state.isSignedIn,
+                isReporting = state.isReporting,
+                reportOutcome = state.reportOutcome,
+                onReport = { authorId, reason, comment ->
+                    onAction(QuestionDetailAction.ReportAnswer(authorId, reason, comment))
+                },
+                onReportOutcomeShown = { onAction(QuestionDetailAction.ReportOutcomeShown) },
+            )
         }
     }
 }

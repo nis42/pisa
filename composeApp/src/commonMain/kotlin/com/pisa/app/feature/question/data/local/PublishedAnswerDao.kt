@@ -16,6 +16,10 @@ abstract class PublishedAnswerDao {
     @Query("DELETE FROM published_answer WHERE questionNumber = :questionNumber")
     abstract suspend fun deleteForQuestion(questionNumber: Int)
 
+    /** Removes one cached answer, e.g. right after the user reported it. */
+    @Query("DELETE FROM published_answer WHERE questionNumber = :questionNumber AND authorId = :authorId")
+    abstract suspend fun delete(questionNumber: Int, authorId: String)
+
     @Insert
     abstract suspend fun insert(answers: List<PublishedAnswerDto>)
 

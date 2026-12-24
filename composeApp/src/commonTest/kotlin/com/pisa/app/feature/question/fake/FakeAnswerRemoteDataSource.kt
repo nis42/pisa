@@ -3,6 +3,7 @@ package com.pisa.app.feature.question.fake
 import com.pisa.app.feature.question.data.remote.AnswerPushDto
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDataSource
 import com.pisa.app.feature.question.data.remote.AnswerRemoteDto
+import com.pisa.app.feature.question.data.remote.AnswerReportRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerCountRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 
@@ -60,5 +61,17 @@ class FakeAnswerRemoteDataSource(
     override suspend fun fetchPublishedCounts(): List<PublishedAnswerCountRemoteDto> {
         error?.let { throw it }
         return publishedCounts.toList()
+    }
+
+    /** Every accepted report, in call order. */
+    val reports: MutableList<AnswerReportRemoteDto> = mutableListOf()
+
+    /** When set, [report] throws it (e.g. a reached report limit); [error] also applies. */
+    var reportError: Exception? = null
+
+    override suspend fun report(report: AnswerReportRemoteDto) {
+        error?.let { throw it }
+        reportError?.let { throw it }
+        reports += report
     }
 }

@@ -1,14 +1,18 @@
 package com.pisa.app.feature.question.data.remote
 
 import io.ktor.client.HttpClient
+import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -50,6 +54,18 @@ data class AnswerPushDto(
     @EncodeDefault val status: String = "private",
 )
 
+/**
+ * A report of another user's published answer, as inserted into the backend's `answer_reports` table. [reason] is
+ * one of `inappropriate`, `wrong_or_dangerous`, `spam`, `other`.
+ */
+@Serializable
+data class AnswerReportRemoteDto(
+    @SerialName("author_id") val authorId: String,
+    @SerialName("question_number") val questionNumber: Int,
+    val reason: String,
+    val comment: String?,
+)
+
 /** The number of published answers of a question, as returned by the backend function `published_answer_counts`. */
 @Serializable
 data class PublishedAnswerCountRemoteDto(
@@ -85,6 +101,12 @@ interface AnswerRemoteDataSource {
 
     /** How many published answers each question has; questions without any are left out. */
     suspend fun fetchPublishedCounts(): List<PublishedAnswerCountRemoteDto>
+
+    /**
+     * Reports another user's published answer. Reporting it again, or an answer that is already offline, is not
+     * an error (nothing more to do). Fails with [ReportLimitReachedException] after too many reports today.
+     */
+    suspend fun report(report: AnswerReportRemoteDto)
 }
 
 @Single
@@ -122,4 +144,25 @@ class KtorAnswerRemoteDataSource(
         client.get("rest/v1/rpc/published_answer_counts") {
             expectSuccess = true
         }.body()
+
+    override suspend fun report(report: AnswerReportRemoteDto) {
+        try {
+            client.post("rest/v1/answer_reports") {
+                expectSuccess = true
+                header("Prefer", "return=minimal")
+                contentType(ContentType.Application.Json)
+                setBody(report)
+            }
+        } catch (e: ClientRequestException) {
+            // The backend's check trigger raises fixed messages (SQLSTATE P0001, HTTP 400); a repeated report hits
+            // the unique key (409).
+            val body = e.response.bodyAsText()
+            when {
+                e.response.status == HttpStatusCode.Conflict -> return
+                "answer_not_published" in body -> return
+                "report_limit_reached" in body -> throw ReportLimitReachedException()
+                else -> throw e
+            }
+        }
+    }
 }

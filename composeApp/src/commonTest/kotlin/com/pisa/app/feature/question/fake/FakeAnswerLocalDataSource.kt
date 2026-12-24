@@ -98,6 +98,11 @@ class FakeAnswerLocalDataSource(
         published.value = published.value + (questionNumber to answers)
     }
 
+    override suspend fun deletePublishedAnswer(questionNumber: Int, authorId: String) {
+        val remaining = published.value[questionNumber].orEmpty().filter { it.authorId != authorId }
+        published.value = published.value + (questionNumber to remaining)
+    }
+
     override fun observePublishedAnswerCounts(): Flow<List<PublishedAnswerCountDto>> = publishedCounts
 
     override suspend fun replacePublishedAnswerCounts(counts: List<PublishedAnswerCountDto>) {

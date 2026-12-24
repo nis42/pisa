@@ -31,7 +31,10 @@ import com.pisa.app.feature.auth.presentation.navigation.ProfileSyncEffect
 import com.pisa.app.feature.dashboard.presentation.navigation.DashboardRoute
 import com.pisa.app.feature.dashboard.presentation.navigation.dashboardScreen
 import com.pisa.app.feature.learn.presentation.navigation.learnGraph
-import com.pisa.app.feature.more.presentation.navigation.moreScreen
+import com.pisa.app.feature.moderation.presentation.navigation.ModerationEntry
+import com.pisa.app.feature.moderation.presentation.navigation.moderationScreen
+import com.pisa.app.feature.moderation.presentation.navigation.navigateToModeration
+import com.pisa.app.feature.more.presentation.navigation.moreGraph
 import com.pisa.app.feature.question.presentation.navigation.AnswerSyncEffect
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionDetail
 import com.pisa.app.feature.question.presentation.navigation.navigateToQuestionList
@@ -88,7 +91,12 @@ fun AppNavigation(
                 )
                 quizScreen(onNavigateUp = navController::navigateUp, leaveGuard = leaveGuard)
             }
-            moreScreen(accountContent = { AccountSection() })
+            moreGraph(
+                accountContent = { AccountSection() },
+                extraContent = { ModerationEntry(onOpen = navController::navigateToModeration) },
+            ) {
+                moderationScreen(onNavigateUp = navController::navigateUp)
+            }
         }
     }
 }

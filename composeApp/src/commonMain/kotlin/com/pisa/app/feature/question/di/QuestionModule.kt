@@ -15,6 +15,7 @@ import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswerCountsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
+import com.pisa.app.feature.question.domain.usecase.ReportAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersWhenSignedInUseCase
@@ -96,4 +97,7 @@ class QuestionModule {
     @Factory
     fun syncPublishedAnswerCountsUseCase(repository: AnswerRepository): SyncPublishedAnswerCountsUseCase =
         SyncPublishedAnswerCountsUseCase(repository)
+
+    @Factory
+    fun reportAnswerUseCase(repository: AnswerRepository): ReportAnswerUseCase = ReportAnswerUseCase(repository)
 }

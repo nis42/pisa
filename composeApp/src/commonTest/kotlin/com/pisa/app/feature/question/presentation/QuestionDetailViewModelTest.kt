@@ -9,9 +9,12 @@ import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
 import com.pisa.app.feature.question.domain.entity.Question
+import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
+import com.pisa.app.feature.question.domain.usecase.ReportAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswersUseCase
@@ -31,6 +34,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -81,7 +85,59 @@ class QuestionDetailViewModelTest {
         syncQuestions = SyncQuestionsUseCase(questions),
         syncAnswers = SyncAnswersUseCase(answers),
         syncPublishedAnswers = SyncPublishedAnswersUseCase(answers),
+        reportAnswer = ReportAnswerUseCase(answers),
     )
+
+    // --- Reporting ---
+
+    @Test
+    fun `reporting an answer sends it and confirms it`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.ReportAnswer("user-2", ReportReason.WRONG_OR_DANGEROUS, " giftig "))
+        advanceUntilIdle()
+
+        // Then: the use case trims the comment
+        assertEquals(listOf(Triple(1, "user-2", ReportReason.WRONG_OR_DANGEROUS)), answers.reports)
+        assertEquals(listOf<String?>("giftig"), answers.reportComments)
+        assertEquals(ReportOutcome.SENT, viewModel.uiState.value.reportOutcome)
+        assertFalse(viewModel.uiState.value.isReporting)
+    }
+
+    @Test
+    fun `too many reports today are reported as such`() = runTest(testDispatcher) {
+        // Given
+        answers.reportResult = Result.failure(ReportLimitReachedException())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(QuestionDetailAction.ReportAnswer("user-2", ReportReason.SPAM, ""))
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(ReportOutcome.LIMIT_REACHED, viewModel.uiState.value.reportOutcome)
+    }
+
+    @Test
+    fun `a failed report is shown and can be confirmed`() = runTest(testDispatcher) {
+        // Given
+        answers.reportResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onAction(QuestionDetailAction.ReportAnswer("user-2", ReportReason.OTHER, ""))
+        advanceUntilIdle()
+        assertEquals(ReportOutcome.FAILED, viewModel.uiState.value.reportOutcome)
+
+        // When
+        viewModel.onAction(QuestionDetailAction.ReportOutcomeShown)
+
+        // Then
+        assertNull(viewModel.uiState.value.reportOutcome)
+    }
 
     @Test
     fun `refresh syncs the questions and the answers and the published answers`() = runTest(testDispatcher) {

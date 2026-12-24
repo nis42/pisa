@@ -3,6 +3,7 @@ package com.pisa.app.feature.question.fake
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -121,5 +122,29 @@ class FakeAnswerRepository(
     override suspend fun syncPublishedAnswerCounts(): Result<Unit> {
         syncPublishedCountsCalls++
         return syncPublishedCountsResult
+    }
+
+    /** Every [reportAnswer] call: question number, author and reason (the comment is in [reportComments]). */
+    val reports = mutableListOf<Triple<Int, String, ReportReason>>()
+
+    /** The comment of every [reportAnswer] call, in call order. */
+    val reportComments = mutableListOf<String?>()
+
+    var reportResult: Result<Unit> = Result.success(Unit)
+
+    /** Like the real repository: a successful report hides the answer from [publishedAnswers]. */
+    override suspend fun reportAnswer(
+        questionNumber: Int,
+        authorId: String,
+        reason: ReportReason,
+        comment: String?,
+    ): Result<Unit> {
+        reports += Triple(questionNumber, authorId, reason)
+        reportComments += comment
+        if (reportResult.isSuccess) {
+            val remaining = publishedAnswers.value[questionNumber].orEmpty().filter { it.authorId != authorId }
+            publishedAnswers.value = publishedAnswers.value + (questionNumber to remaining)
+        }
+        return reportResult
     }
 }

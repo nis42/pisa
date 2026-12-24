@@ -64,6 +64,22 @@ class PublishedAnswerDaoTest {
     }
 
     @Test
+    fun `delete removes only that authors answer to that question`() = runTest {
+        // Given
+        val sameAuthorOtherQuestion = answer(2, "user-2", updatedAtMillis = 1_000)
+        val otherAuthor = answer(1, "user-3", updatedAtMillis = 2_000)
+        dao.replaceForQuestion(1, listOf(answer(1, "user-2", 1_000), otherAuthor))
+        dao.replaceForQuestion(2, listOf(sameAuthorOtherQuestion))
+
+        // When
+        dao.delete(questionNumber = 1, authorId = "user-2")
+
+        // Then
+        assertEquals(listOf(otherAuthor), dao.observe(1).first())
+        assertEquals(listOf(sameAuthorOtherQuestion), dao.observe(2).first())
+    }
+
+    @Test
     fun `replaceForQuestion with no answers clears the question`() = runTest {
         // Given
         dao.replaceForQuestion(1, listOf(answer(1, "user-2", 1_000)))
