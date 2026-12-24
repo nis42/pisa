@@ -1,0 +1,14 @@
+#!/bin/sh
+# This repository is public: commits must not carry an email address.
+# Author and committer have to be "<name> <>", e.g. with:  git config user.email ""
+for ident in "$(git var GIT_AUTHOR_IDENT)" "$(git var GIT_COMMITTER_IDENT)"; do
+  case "$ident" in
+    *" <> "*) ;;
+    *)
+      echo "Commit rejected: author/committer contains an email address:" >&2
+      echo "  ${ident% * *}" >&2
+      echo "Set an empty address:  git config user.email \"\"" >&2
+      exit 1
+      ;;
+  esac
+done

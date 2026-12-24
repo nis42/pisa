@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pisa.app.feature.auth.domain.entity.AuthError
 import com.pisa.app.feature.auth.domain.entity.AuthException
+import com.pisa.app.feature.auth.domain.entity.DisplayNameNeedsConnectionException
+import com.pisa.app.feature.auth.domain.entity.DisplayNameTakenException
 import com.pisa.app.feature.auth.domain.entity.InvalidDisplayNameException
 import com.pisa.app.feature.auth.domain.entity.SignUpResult
 import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
@@ -105,6 +107,8 @@ class AccountViewModel(
             val error = when (failure) {
                 null -> null
                 is InvalidDisplayNameException -> ProfileError.INVALID_DISPLAY_NAME
+                is DisplayNameTakenException -> ProfileError.DISPLAY_NAME_TAKEN
+                is DisplayNameNeedsConnectionException -> ProfileError.DISPLAY_NAME_NEEDS_CONNECTION
                 else -> ProfileError.SAVE_FAILED
             }
             _uiState.update { it.copy(isSavingProfile = false, profileError = error) }

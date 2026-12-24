@@ -8,7 +8,7 @@ import com.pisa.app.feature.auth.domain.entity.DisplayName
 enum class AccountMode { SIGN_IN, SIGN_UP }
 
 /** Why the profile could not be saved. */
-enum class ProfileError { INVALID_DISPLAY_NAME, SAVE_FAILED }
+enum class ProfileError { INVALID_DISPLAY_NAME, DISPLAY_NAME_TAKEN, DISPLAY_NAME_NEEDS_CONNECTION, SAVE_FAILED }
 
 @Immutable
 data class AccountUiState(

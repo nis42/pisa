@@ -26,11 +26,6 @@ Stand: Die Bestätigungsmail führt nach dem Klick auf die "Site URL" des Supaba
 - [ ] Auth-Einstellungen (Site URL, Redirect URLs, Passwort-Mindestlänge, E-Mail-Vorlagen) bewusst festlegen
       und dokumentieren.
 
-## Synchronisierung
-
-- [ ] Konto-Wechsel auf demselben Gerät: Lokale Antworten gehören dem nächsten Konto, das sich anmeldet.
-      Entweder beim Abmelden löschen (nach einem letzten Push) oder pro Konto speichern.
-
 ## Sicherer Speicher
 
 - [ ] Windows: Session mit DPAPI schützen. Linux: libsecret. Bisher liegt dort eine Datei, die nur der Besitzer lesen darf
@@ -48,46 +43,35 @@ Stand: Die Bestätigungsmail führt nach dem Klick auf die "Site URL" des Supaba
 ## Veröffentlichte Antworten
 
 Stand: Nutzer reichen einzelne Antworten zur Veröffentlichung ein (Voreinstellung im Konto); sie sind dann
-"In Prüfung". Admins entscheiden bisher per SQL bzw. Dashboard:
-`update answers set status = 'published' where ...` oder
-`update answers set status = 'rejected', rejection_reason = '...' where ...`.
+"In Prüfung". Moderatoren und Admins (`app_metadata.role` = `moderator` | `admin`, nur per Service Role setzbar:
+Dashboard → Authentication → User → "Raw app meta data") prüfen sie in der App unter Mehr → "Antworten prüfen":
+Freigeben, Ablehnen mit Begründung, Meldungen verwerfen. Nutzer melden fremde Antworten (max. 20 pro Tag); ab
+3 Meldungen ist eine Antwort offline (`reported_hidden`), bis jemand entscheidet.
 
-- [ ] **Rollen (User, Moderator, Admin)** als eigenes Feature, zusammen mit Prüf-Oberfläche und Melden.
-  - Stand: `app_metadata.role` = `moderator` | `admin` (nur per Service Role setzbar), geprüft über
-    `is_moderator()` (auch Admins) und `is_admin()`; `is_reviewer()` = Moderatoren, Admins, Service Role.
-    Rolle setzen: Dashboard → Authentication → User → "Raw app meta data" oder Admin-API.
-  - Rollen-Speicher evtl. auf Tabelle `user_roles` + Custom Access Token Hook umstellen (Rollenänderung sofort
-    wirksam, Verwaltung in der App möglich). Policies bleiben, da sie nur die Hilfsfunktionen nutzen.
-  - Rechte: Moderator = Antworten prüfen, Meldungen bearbeiten, Antworten offline nehmen. Admin = zusätzlich
-    Fragenkatalog pflegen, Rollen vergeben, Anzeigenamen zurücksetzen.
-  - App: Rolle aus dem Token lesen, Prüf-Oberfläche nur für Moderatoren/Admins anzeigen.
-  - Tests für RLS, Spaltenrechte und Trigger gegen lokale Supabase (`supabase start`).
-- [ ] Prüf-Oberfläche für Moderatoren (Liste aller Antworten "In Prüfung", Freigeben/Ablehnen mit Begründung).
+- [ ] Rollen-Speicher auf Tabelle `user_roles` + Custom Access Token Hook umstellen (Rollenänderung sofort wirksam,
+      Verwaltung in der App). Bisher greift eine neue Rolle erst nach dem nächsten Token-Refresh. Policies bleiben,
+      da sie nur `is_moderator()` / `is_admin()` nutzen.
+- [ ] Admin-Rechte in der App: Fragenkatalog pflegen, Rollen vergeben, Anzeigenamen zurücksetzen.
+- [ ] Tests für RLS, Spaltenrechte und Trigger gegen lokale Supabase (`supabase start`), v. a. Melden,
+      `review_answer` und die Review-Regeln.
+- [ ] Autoren sehen nicht, dass ihre Antwort wegen Meldungen offline ist (Badge zeigt weiter "Veröffentlicht").
+      `reported_hidden` mitsynchronisieren und anzeigen.
+- [ ] Automatische Vorprüfung gemeldeter oder eingereichter Antworten (z. B. Moderations-API per Edge Function).
 - [ ] Autoren benachrichtigen, wenn eine Antwort freigegeben oder abgelehnt wurde (bisher sehen sie es erst nach dem
       nächsten Sync am Badge).
 
-- [ ] Voting als eigenes Feature: Vorschlag "hilfreich"-Upvotes (kein Downvote), Sortierung danach, Zahl evtl. nur
-      für den Autor sichtbar. Eigene Tabelle `answer_votes` (eine Stimme pro Nutzer und Antwort).
-- [ ] **Antworten melden** (unangemessener oder gefährlich falscher Inhalt). Vorschlag, ohne externen Dienst:
-  - Tabelle `answer_reports` (author_id + question_number der Antwort, reporter_id, reason, comment, created_at),
-    Unique-Key auf (Antwort, reporter_id): eine Meldung pro Person und Antwort. Gründe als feste Liste:
-    `inappropriate`, `wrong_or_dangerous`, `spam`, `other` (+ optionaler Freitext, max. 500 Zeichen).
-  - Nur angemeldete Nutzer, nicht die eigene Antwort; Rate-Limit (z. B. max. 20 Meldungen pro Tag) per Trigger.
-  - Ab einer Schwelle (z. B. 3 Meldungen) geht die Antwort automatisch zurück auf `in_review` und ist offline, bis
-    ein Admin entscheidet. Bei einer Pilz-App ist "lieber vorsichtig" richtig.
-  - App: "Melden"-Menü an jeder fremden Antwort, Dialog mit Grund. Gemeldete Antwort lokal sofort ausblenden.
-  - Admins sehen Meldungen in der Prüf-Oberfläche (siehe oben). Später optional automatische Vorprüfung
-    (z. B. Moderations-API per Edge Function) vor dem manuellen Review.
-- [ ] **Anzeigenamen eindeutig machen**: jeden Namen nur einmal (Groß-/Kleinschreibung und Leerzeichen am Rand egal).
-  - Backend: Unique-Index auf `lower(btrim(display_name))`.
-  - Offline-Speichern verträgt sich nicht mit Eindeutigkeit: Namen nur online setzen (Verfügbarkeit prüfen, dann
-    speichern), Fehler "Name schon vergeben" im Konto anzeigen. Die Voreinstellung "veröffentlichen" bleibt
-    offline-fähig.
-  - Vorhandene Dubletten vor dem Index auflösen (z. B. Zahl anhängen).
-- [ ] **Anzahl der Antworten in der Fragenliste** anzeigen (veröffentlichte Antworten pro Frage).
-  - Backend: Funktion `published_answer_counts()` (question_number, count) oder Spalte, die per Trigger gepflegt wird.
-  - App: Zähler mit dem Fragenkatalog synchronisieren und in Room cachen (offline-first), in der Liste als kleines
-    Badge neben den Punkten.
+- [ ] **Antworten anderer liken** (kleines Herz, statt eines Up-/Down-Votings).
+  - An jeder fremden veröffentlichten Antwort ein kleines Herz-Icon zum Liken/Entliken (nur angemeldet, nicht die
+    eigene Antwort). Gelikte Antworten sind die Favoriten des Nutzers.
+  - Im Bereich "Antworten anderer" ein Umschalter "Alle" / "Favoriten": icon-basiert (z. B. Liste / Herz),
+    dezent neben der Überschrift, nicht dominant.
+  - Backend: Tabelle `answer_likes` (author_id + question_number der Antwort, user_id, created_at), Primary Key auf
+    (Antwort, user_id); RLS: nur eigene Likes schreiben/löschen. `published_answers()` liefert zusätzlich
+    `liked_by_me` (und evtl. `like_count`).
+  - App offline-first: Likes lokal speichern (PENDING) und synchronisieren, wie Antworten. Der Favoriten-Filter
+    funktioniert offline auf dem Cache.
+  - Offen: Like-Zahl öffentlich zeigen und danach sortieren? (Vorsicht vor Beliebtheitswettbewerb, siehe Diskussion
+    zu Instagram; evtl. Zahl nur für den Autor.)
 - [ ] Mehr als 500 veröffentlichte Antworten pro Frage: `published_answers()` begrenzt auf 500, ggf. Paging.
 
 ## Gestaltung: Light Theme optimieren
@@ -107,5 +91,5 @@ aber nicht abgestimmt.
 ## Aufräumen
 
 - [ ] Auth-Use-Cases in eine Datei pro Klasse aufteilen (`AuthUseCases.kt`), wie im Rest des Projekts.
-- [ ] Alle Unit-Tests laufen lassen, bevor committet wird: `./gradlew :composeApp:allTests :composeApp:testAndroidHostTest`.
-      Die neuen Tests sind bisher nur kompiliert, nicht ausgeführt.
+- [ ] Room-Migrationstests: `room-testing` (MigrationTestHelper) einbinden und die Auto-Migrationen prüfen,
+      v. a. 8 → 9 (neuer Primärschlüssel für `answer`).

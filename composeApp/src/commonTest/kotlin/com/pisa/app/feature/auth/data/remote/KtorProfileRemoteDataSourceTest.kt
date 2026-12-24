@@ -2,6 +2,7 @@ package com.pisa.app.feature.auth.data.remote
 
 import com.pisa.app.core.config.AppConfig
 import com.pisa.app.core.network.createHttpClient
+import com.pisa.app.feature.auth.domain.entity.DisplayNameTakenException
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ResponseException
@@ -62,6 +63,20 @@ class KtorProfileRemoteDataSourceTest {
     @Test
     fun `a rejected push fails so the profile stays pending`() = runTest {
         val dataSource = dataSource(status = HttpStatusCode.BadRequest, body = """{"message":"check violation"}""")
+
+        assertFailsWith<ResponseException> { dataSource.push(profile) }
+    }
+
+    @Test
+    fun `a push conflicting with another users name fails as taken`() = runTest {
+        val dataSource = dataSource(status = HttpStatusCode.Conflict, body = """{"code":"23505"}""")
+
+        assertFailsWith<DisplayNameTakenException> { dataSource.push(profile) }
+    }
+
+    @Test
+    fun `a push failing on the server is passed on`() = runTest {
+        val dataSource = dataSource(status = HttpStatusCode.InternalServerError, body = """{"message":"down"}""")
 
         assertFailsWith<ResponseException> { dataSource.push(profile) }
     }

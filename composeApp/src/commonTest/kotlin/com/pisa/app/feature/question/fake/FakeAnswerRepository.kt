@@ -2,7 +2,9 @@ package com.pisa.app.feature.question.fake
 
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.MyReport
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -107,5 +109,49 @@ class FakeAnswerRepository(
         syncedPublished += questionNumber
         syncPublishedGate?.await()
         return syncPublishedResult
+    }
+
+    /** Published answer counts by question number; tests set them directly. */
+    val publishedAnswerCounts = MutableStateFlow<Map<Int, Int>>(emptyMap())
+
+    override fun observePublishedAnswerCounts(): Flow<Map<Int, Int>> = publishedAnswerCounts
+
+    var syncPublishedCountsResult: Result<Unit> = Result.success(Unit)
+    var syncPublishedCountsCalls: Int = 0
+        private set
+
+    override suspend fun syncPublishedAnswerCounts(): Result<Unit> {
+        syncPublishedCountsCalls++
+        return syncPublishedCountsResult
+    }
+
+    /** Every [reportAnswer] call: question number, author and reason (the comment is in [reportComments]). */
+    val reports = mutableListOf<Triple<Int, String, ReportReason>>()
+
+    /** The comment of every [reportAnswer] call, in call order. */
+    val reportComments = mutableListOf<String?>()
+
+    var reportResult: Result<Unit> = Result.success(Unit)
+
+    /**
+     * Like the real repository: a successful report marks the answer in [publishedAnswers] with the user's report
+     * (blank comment = none); an answer reported before keeps its first report.
+     */
+    override suspend fun reportAnswer(
+        questionNumber: Int,
+        authorId: String,
+        reason: ReportReason,
+        comment: String?,
+    ): Result<Unit> {
+        reports += Triple(questionNumber, authorId, reason)
+        reportComments += comment
+        if (reportResult.isSuccess) {
+            val report = MyReport(reason, comment?.trim()?.ifEmpty { null })
+            val marked = publishedAnswers.value[questionNumber].orEmpty().map {
+                if (it.authorId == authorId && it.myReport == null) it.copy(myReport = report) else it
+            }
+            publishedAnswers.value = publishedAnswers.value + (questionNumber to marked)
+        }
+        return reportResult
     }
 }

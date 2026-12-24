@@ -284,9 +284,10 @@ private fun QuestionItem(question: QuestionUiModel, onClick: () -> Unit, modifie
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (question.publishedAnswerCount > 0) AnswerCountChip(count = question.publishedAnswerCount)
                     PointsChip(text = stringResource(Res.string.question_list_points, question.points))
                 }
                 Text(text = question.text, style = MaterialTheme.typography.bodyLarge)

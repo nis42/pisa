@@ -1,5 +1,7 @@
 package com.pisa.app.feature.question.presentation
 
+import com.pisa.app.feature.question.domain.entity.ReportReason
+
 /** User-originated intents handled by [QuestionDetailViewModel.onAction]. */
 sealed interface QuestionDetailAction {
     /** Opens the editor for the own answer (writes a new one if there is none yet). */
@@ -18,6 +20,12 @@ sealed interface QuestionDetailAction {
         val publish: Boolean = false,
         val leaveAfterwards: Boolean = false,
     ) : QuestionDetailAction
+
+    /** Reports another user's published answer; it disappears for this user once the report is sent. */
+    data class ReportAnswer(val authorId: String, val reason: ReportReason, val comment: String) : QuestionDetailAction
+
+    /** The screen has shown [QuestionDetailUiState.reportOutcome]. */
+    data object ReportOutcomeShown : QuestionDetailAction
 
     /** Pull the latest question, answers and published answers from the backend. */
     data object Refresh : QuestionDetailAction

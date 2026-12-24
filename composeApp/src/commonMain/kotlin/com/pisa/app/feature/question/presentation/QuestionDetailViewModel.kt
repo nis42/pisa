@@ -5,9 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pisa.app.feature.auth.domain.usecase.ObserveProfileUseCase
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.ReportLimitReachedException
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
+import com.pisa.app.feature.question.domain.usecase.ReportAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswersUseCase
@@ -39,6 +42,7 @@ class QuestionDetailViewModel(
     private val syncQuestions: SyncQuestionsUseCase,
     private val syncAnswers: SyncAnswersUseCase,
     private val syncPublishedAnswers: SyncPublishedAnswersUseCase,
+    private val reportAnswer: ReportAnswerUseCase,
 ) : ViewModel() {
 
     // Read directly because toRoute() needs an android.os.Bundle, which plain JVM unit tests don't have.
@@ -95,6 +99,8 @@ class QuestionDetailViewModel(
             QuestionDetailAction.StartEditing -> _uiState.update { it.copy(isEditing = true, saveFailed = false) }
             QuestionDetailAction.CancelEditing -> _uiState.update { it.copy(isEditing = false, saveFailed = false) }
             is QuestionDetailAction.SaveAnswer -> save(action.text, action.publish, action.leaveAfterwards)
+            is QuestionDetailAction.ReportAnswer -> report(action.authorId, action.reason, action.comment)
+            QuestionDetailAction.ReportOutcomeShown -> _uiState.update { it.copy(reportOutcome = null) }
             QuestionDetailAction.Refresh -> refresh()
             QuestionDetailAction.CloseScreenHandled -> _uiState.update { it.copy(closeScreen = false) }
         }
@@ -114,6 +120,20 @@ class QuestionDetailViewModel(
             syncAnswers()
             pullPublishedAnswers()
             _uiState.update { it.copy(isRefreshing = false, refreshFailed = questionsResult.isFailure) }
+        }
+    }
+
+    private fun report(authorId: String, reason: ReportReason, comment: String) {
+        if (_uiState.value.isReporting) return
+        _uiState.update { it.copy(isReporting = true, reportOutcome = null) }
+        viewModelScope.launch {
+            val failure = reportAnswer(questionNumber, authorId, reason, comment).exceptionOrNull()
+            val outcome = when (failure) {
+                null -> ReportOutcome.SENT
+                is ReportLimitReachedException -> ReportOutcome.LIMIT_REACHED
+                else -> ReportOutcome.FAILED
+            }
+            _uiState.update { it.copy(isReporting = false, reportOutcome = outcome) }
         }
     }
 

@@ -5,11 +5,14 @@ import com.pisa.app.core.auth.AuthSession
 import com.pisa.app.core.auth.AuthUserDto
 import com.pisa.app.core.auth.FakeSessionStore
 import com.pisa.app.core.auth.TokenResponseDto
+import com.pisa.app.core.auth.fakeJwt
+import com.pisa.app.core.auth.fakeJwtWithPayload
 import com.pisa.app.feature.auth.data.remote.AuthRemoteDataSource
 import com.pisa.app.feature.auth.domain.entity.AuthError
 import com.pisa.app.feature.auth.domain.entity.AuthException
 import com.pisa.app.feature.auth.domain.entity.SignUpResult
 import com.pisa.app.feature.auth.domain.entity.User
+import com.pisa.app.feature.auth.domain.entity.UserRole
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +47,34 @@ class DefaultAuthRepositoryTest {
 
         repository.observeUser().test {
             assertEquals(User(id = "user-1", email = "a@b.de"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `observeUser takes the role from the session token`() = runTest {
+        val token = fakeJwtWithPayload("""{"app_metadata":{"role":"moderator"}}""")
+        sessions.session.value = AuthSession(token, "refresh", userId = "user-1", email = "a@b.de")
+
+        repository.observeUser().test {
+            assertEquals(User(id = "user-1", email = "a@b.de", role = UserRole.MODERATOR), awaitItem())
+        }
+    }
+
+    @Test
+    fun `observeUser follows a changed role but not a plain token refresh`() = runTest {
+        sessions.session.value = AuthSession(fakeJwt(exp = 1), "refresh", userId = "user-1", email = null)
+
+        repository.observeUser().test {
+            assertEquals(UserRole.USER, awaitItem()?.role)
+
+            // A refreshed token without a role change: nothing new to show
+            sessions.session.value = AuthSession(fakeJwt(exp = 2), "refresh-2", userId = "user-1", email = null)
+            expectNoEvents()
+
+            // The next refresh carries the new role
+            val promoted = fakeJwtWithPayload("""{"exp":3,"app_metadata":{"role":"admin"}}""")
+            sessions.session.value = AuthSession(promoted, "refresh-3", userId = "user-1", email = null)
+            assertEquals(UserRole.ADMIN, awaitItem()?.role)
         }
     }
 

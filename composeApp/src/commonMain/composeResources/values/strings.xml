@@ -66,6 +66,10 @@
     <string name="question_list_title">Fragen</string>
     <string name="question_list_empty">Keine Fragen vorhanden</string>
     <string name="question_list_points">%1$d P.</string>
+    <plurals name="question_list_answer_count">
+        <item quantity="one">%1$d Antwort</item>
+        <item quantity="other">%1$d Antworten</item>
+    </plurals>
     <string name="question_list_sync_error">Fragen konnten nicht geladen werden: %1$s</string>
     <string name="question_list_retry">Erneut versuchen</string>
     <string name="question_list_search_hint">Text oder Nummer suchen...</string>
@@ -109,6 +113,52 @@
     <string name="published_answers_empty">Noch keine veröffentlichten Antworten.</string>
     <string name="published_answers_error">Antworten anderer konnten nicht geladen werden.</string>
 
+    <!-- Reporting answers -->
+    <string name="report_answer_menu">Weitere Aktionen</string>
+    <string name="report_answer">Melden</string>
+    <string name="report_dialog_title">Antwort melden</string>
+    <string name="report_dialog_text">Was stimmt mit dieser Antwort nicht? Moderatoren prüfen deine Meldung.</string>
+    <string name="report_reason_inappropriate">Unangemessen oder beleidigend</string>
+    <string name="report_reason_wrong_or_dangerous">Fachlich falsch oder gefährlich</string>
+    <string name="report_reason_spam">Werbung oder Spam</string>
+    <string name="report_reason_other">Sonstiges</string>
+    <string name="report_comment">Kommentar (optional)</string>
+    <string name="report_send">Melden</string>
+    <string name="report_sent">Danke! Die Antwort ist gemeldet. Über die Fahne kannst du deine Meldung ansehen.</string>
+    <string name="report_marked">Von dir gemeldet</string>
+    <string name="report_info_title">Von dir gemeldet</string>
+    <string name="report_info_reason">Grund: %1$s</string>
+    <string name="report_info_comment">Kommentar: „%1$s“</string>
+    <string name="report_info_text">Moderatoren prüfen deine Meldung. Sobald sie entschieden haben, verschwindet die Markierung.</string>
+    <string name="report_info_close">Schließen</string>
+    <string name="report_limit_reached">Du hast heute schon sehr viele Antworten gemeldet. Bitte versuche es morgen wieder.</string>
+    <string name="report_failed">Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung.</string>
+
+    <!-- Moderation -->
+    <string name="moderation_title">Antworten prüfen</string>
+    <string name="moderation_entry_text">Antworten, die zur Veröffentlichung eingereicht oder gemeldet wurden.</string>
+    <string name="moderation_entry_open">Prüfen</string>
+    <string name="moderation_empty">Nichts zu prüfen. Alles erledigt!</string>
+    <string name="moderation_load_error">Die Liste konnte nicht geladen werden. Prüfe deine Verbindung.</string>
+    <string name="moderation_question">Frage %1$d</string>
+    <string name="moderation_author_unknown">Ohne Anzeigenamen</string>
+    <string name="moderation_in_review">In Prüfung</string>
+    <plurals name="moderation_reported">
+        <item quantity="one">%1$d× gemeldet</item>
+        <item quantity="other">%1$d× gemeldet</item>
+    </plurals>
+    <string name="moderation_hidden_by_reports">Offline wegen Meldungen</string>
+    <string name="moderation_report_comment">„%1$s“</string>
+    <string name="moderation_currently_online">Aktuell online:</string>
+    <string name="moderation_publish">Freigeben</string>
+    <string name="moderation_reject">Ablehnen</string>
+    <string name="moderation_dismiss">Meldungen verwerfen</string>
+    <string name="moderation_reject_title">Antwort ablehnen</string>
+    <string name="moderation_reject_reason">Begründung (sieht der Autor)</string>
+    <string name="moderation_error_changed">Die Antwort wurde inzwischen geändert. Die Liste ist neu geladen, bitte prüfe sie noch einmal.</string>
+    <string name="moderation_error_not_moderator">Du hast keine Moderationsrechte (mehr). Melde dich ggf. neu an.</string>
+    <string name="moderation_error_failed">Das hat nicht geklappt. Prüfe deine Verbindung.</string>
+
     <!-- More -->
     <string name="more_title">Mehr</string>
 
@@ -131,6 +181,8 @@
     <string name="account_display_name">Anzeigename</string>
     <string name="account_display_name_hint">Wird bei deinen veröffentlichten Antworten angezeigt.</string>
     <string name="account_display_name_invalid">Der Anzeigename muss %1$d bis %2$d Zeichen lang sein.</string>
+    <string name="account_display_name_taken">Diesen Anzeigenamen gibt es schon. Bitte wähle einen anderen.</string>
+    <string name="account_display_name_needs_connection">Um den Anzeigenamen zu ändern, brauchst du eine Internetverbindung.</string>
     <string name="account_publish_by_default">Neue Antworten veröffentlichen</string>
     <string name="account_publish_by_default_hint">Voreinstellung für neue Antworten. Du kannst es bei jeder Antwort einzeln ändern.</string>
     <string name="account_profile_save">Profil speichern</string>

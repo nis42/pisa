@@ -24,12 +24,14 @@ import org.jetbrains.compose.resources.stringResource
  *
  * @param accountContent the account card; provided by the app shell because features don't use each
  *   other's UI directly.
+ * @param extraContent further cards below the account card (e.g. moderation for moderators).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen(
     modifier: Modifier = Modifier,
     accountContent: @Composable () -> Unit = {},
+    extraContent: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -45,6 +47,7 @@ fun MoreScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             accountContent()
+            extraContent()
         }
     }
 }

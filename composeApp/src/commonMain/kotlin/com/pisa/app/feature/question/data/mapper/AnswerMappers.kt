@@ -8,7 +8,9 @@ import com.pisa.app.feature.question.data.remote.AnswerRemoteDto
 import com.pisa.app.feature.question.data.remote.PublishedAnswerRemoteDto
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.AnswerStatus
+import com.pisa.app.feature.question.domain.entity.MyReport
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import kotlin.time.Instant
 
 fun AnswerDto.toEntity(): Answer = Answer(
@@ -48,6 +50,14 @@ fun AnswerStatus.toRemote(): String = when (this) {
     AnswerStatus.PUBLISHED -> "published"
 }
 
+/** The backend's spelling of [ReportReason]. */
+fun ReportReason.toRemote(): String = when (this) {
+    ReportReason.INAPPROPRIATE -> "inappropriate"
+    ReportReason.WRONG_OR_DANGEROUS -> "wrong_or_dangerous"
+    ReportReason.SPAM -> "spam"
+    ReportReason.OTHER -> "other"
+}
+
 /** Unknown values (a newer backend) count as [AnswerStatus.PRIVATE], the status that shows the least. */
 fun answerStatusFromRemote(value: String): AnswerStatus =
     AnswerStatus.entries.firstOrNull { it.toRemote() == value } ?: AnswerStatus.PRIVATE
@@ -58,6 +68,8 @@ fun PublishedAnswerRemoteDto.toDto(questionNumber: Int): PublishedAnswerDto = Pu
     authorName = authorName,
     text = text,
     updatedAtMillis = Instant.parse(updatedAt).toEpochMilliseconds(),
+    myReportReason = myReportReason?.let(::reportReasonFromRemote),
+    myReportComment = myReportComment,
 )
 
 fun PublishedAnswerDto.toEntity(): PublishedAnswer = PublishedAnswer(
@@ -66,4 +78,9 @@ fun PublishedAnswerDto.toEntity(): PublishedAnswer = PublishedAnswer(
     authorName = authorName,
     text = text,
     updatedAt = Instant.fromEpochMilliseconds(updatedAtMillis),
+    myReport = myReportReason?.let { MyReport(reason = it, comment = myReportComment) },
 )
+
+/** Unknown reasons (a newer backend) count as [ReportReason.OTHER]: the answer is still marked as reported. */
+fun reportReasonFromRemote(value: String): ReportReason =
+    ReportReason.entries.firstOrNull { it.toRemote() == value } ?: ReportReason.OTHER

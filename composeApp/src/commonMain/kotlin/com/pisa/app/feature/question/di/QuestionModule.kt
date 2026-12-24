@@ -3,6 +3,7 @@ package com.pisa.app.feature.question.di
 import com.pisa.app.core.database.AppDatabase
 import com.pisa.app.feature.auth.domain.repository.ProfileRepository
 import com.pisa.app.feature.question.data.local.AnswerDao
+import com.pisa.app.feature.question.data.local.PublishedAnswerCountDao
 import com.pisa.app.feature.question.data.local.PublishedAnswerDao
 import com.pisa.app.feature.question.data.local.QuestionDao
 import com.pisa.app.feature.question.domain.repository.AnswerRepository
@@ -11,11 +12,14 @@ import com.pisa.app.feature.question.domain.usecase.GetPagedQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.GetQuestionsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveAnswersUseCase
+import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswerCountsUseCase
 import com.pisa.app.feature.question.domain.usecase.ObservePublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.ObserveQuestionUseCase
+import com.pisa.app.feature.question.domain.usecase.ReportAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SaveAnswerUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncAnswersWhenSignedInUseCase
+import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswerCountsUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncPublishedAnswersUseCase
 import com.pisa.app.feature.question.domain.usecase.SyncQuestionsUseCase
 import org.koin.core.annotation.ComponentScan
@@ -42,6 +46,9 @@ class QuestionModule {
 
     @Single
     fun publishedAnswerDao(database: AppDatabase): PublishedAnswerDao = database.publishedAnswerDao()
+
+    @Single
+    fun publishedAnswerCountDao(database: AppDatabase): PublishedAnswerCountDao = database.publishedAnswerCountDao()
 
     // Domain
     @Factory
@@ -82,4 +89,15 @@ class QuestionModule {
     @Factory
     fun syncPublishedAnswersUseCase(repository: AnswerRepository): SyncPublishedAnswersUseCase =
         SyncPublishedAnswersUseCase(repository)
+
+    @Factory
+    fun observePublishedAnswerCountsUseCase(repository: AnswerRepository): ObservePublishedAnswerCountsUseCase =
+        ObservePublishedAnswerCountsUseCase(repository)
+
+    @Factory
+    fun syncPublishedAnswerCountsUseCase(repository: AnswerRepository): SyncPublishedAnswerCountsUseCase =
+        SyncPublishedAnswerCountsUseCase(repository)
+
+    @Factory
+    fun reportAnswerUseCase(repository: AnswerRepository): ReportAnswerUseCase = ReportAnswerUseCase(repository)
 }

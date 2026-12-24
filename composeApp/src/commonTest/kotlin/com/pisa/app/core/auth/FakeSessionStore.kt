@@ -20,10 +20,12 @@ class FakeSessionStore(initial: AuthSession? = null) : SessionStore {
 }
 
 /** A JWT-shaped token whose payload carries [exp] (epoch seconds); header and signature are dummies. */
-fun fakeJwt(exp: Long): String {
-    val payload = """{"exp":$exp}""".encodeToByteArray()
+fun fakeJwt(exp: Long): String = fakeJwtWithPayload("""{"exp":$exp}""")
+
+/** A JWT-shaped token with the JSON [payload], base64url-encoded without padding; header and signature are dummies. */
+fun fakeJwtWithPayload(payload: String): String {
     val encoded = kotlin.io.encoding.Base64.UrlSafe
         .withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT)
-        .encode(payload)
+        .encode(payload.encodeToByteArray())
     return "header.$encoded.signature"
 }

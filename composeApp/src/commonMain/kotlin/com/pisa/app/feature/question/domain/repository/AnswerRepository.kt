@@ -2,6 +2,7 @@ package com.pisa.app.feature.question.domain.repository
 
 import com.pisa.app.feature.question.domain.entity.Answer
 import com.pisa.app.feature.question.domain.entity.PublishedAnswer
+import com.pisa.app.feature.question.domain.entity.ReportReason
 import kotlinx.coroutines.flow.Flow
 
 /** Domain contract for the user's answers and other users' published answers; implemented in the data layer. */
@@ -40,4 +41,17 @@ interface AnswerRepository {
 
     /** Pulls the published answers to the question; on failure the cached ones stay as they are. */
     suspend fun syncPublishedAnswers(questionNumber: Int): Result<Unit>
+
+    /** Emits how many published answers each question has (by question number), as last pulled. */
+    fun observePublishedAnswerCounts(): Flow<Map<Int, Int>>
+
+    /** Pulls the published answer counts of all questions; on failure the cached ones stay as they are. */
+    suspend fun syncPublishedAnswerCounts(): Result<Unit>
+
+    /**
+     * Reports the published answer of [authorId] to the question (needs a connection and a signed-in user); it
+     * stays visible to this user, marked with the report ([PublishedAnswer.myReport]). Fails with [ReportLimitReachedException][com.pisa.app.feature.question.domain.entity.ReportLimitReachedException]
+     * after too many reports today.
+     */
+    suspend fun reportAnswer(questionNumber: Int, authorId: String, reason: ReportReason, comment: String?): Result<Unit>
 }

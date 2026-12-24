@@ -6,12 +6,15 @@ import com.pisa.app.core.auth.FakeSessionStore
 import com.pisa.app.core.sync.SyncStatus
 import com.pisa.app.feature.auth.data.local.ProfileDto
 import com.pisa.app.feature.auth.data.remote.ProfileRemoteDto
+import com.pisa.app.feature.auth.domain.entity.DisplayNameNeedsConnectionException
+import com.pisa.app.feature.auth.domain.entity.DisplayNameTakenException
 import com.pisa.app.feature.auth.domain.entity.Profile
 import com.pisa.app.feature.auth.fake.FakeProfileLocalDataSource
 import com.pisa.app.feature.auth.fake.FakeProfileRemoteDataSource
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -116,7 +119,7 @@ class OfflineFirstProfileRepositoryTest {
     }
 
     @Test
-    fun `saveProfile while signed in pushes the profile and marks it synced`() = runTest {
+    fun `saveProfile with a new name pushes it first and then stores it as synced`() = runTest {
         // Given
         signIn()
 
@@ -125,6 +128,7 @@ class OfflineFirstProfileRepositoryTest {
 
         // Then
         assertTrue(result.isSuccess)
+        assertEquals("push", remote.calls.first())
         assertEquals(
             profileDto("Pilzfreund", now.toEpochMilliseconds(), SyncStatus.SYNCED, publish = true),
             local.profiles.value["user-1"],
@@ -133,17 +137,69 @@ class OfflineFirstProfileRepositoryTest {
     }
 
     @Test
-    fun `saveProfile is still successful and stays pending when the backend is unreachable`() = runTest {
+    fun `saveProfile with a taken name fails and keeps the local profile`() = runTest {
         // Given
         signIn()
+        val before = profileDto("Alt", 1, SyncStatus.SYNCED)
+        local.profiles.value = mapOf("user-1" to before)
+        remote.takenNames += "Pilzfreund"
+
+        // When
+        val result = repository.saveProfile(displayName = "Pilzfreund", publishAnswersByDefault = true)
+
+        // Then
+        assertIs<DisplayNameTakenException>(result.exceptionOrNull())
+        assertEquals(before, local.profiles.value["user-1"])
+        assertTrue(remote.pushes.isEmpty())
+    }
+
+    @Test
+    fun `saveProfile with a new name offline fails because it needs a connection`() = runTest {
+        // Given
+        signIn()
+        val before = profileDto("Alt", 1, SyncStatus.SYNCED)
+        local.profiles.value = mapOf("user-1" to before)
         remote.error = IllegalStateException("offline")
 
         // When
         val result = repository.saveProfile(displayName = "Pilzfreund", publishAnswersByDefault = false)
 
         // Then
-        assertTrue(result.isSuccess)
-        assertEquals(SyncStatus.PENDING, local.profiles.value.getValue("user-1").syncStatus)
+        assertIs<DisplayNameNeedsConnectionException>(result.exceptionOrNull())
+        assertEquals(before, local.profiles.value["user-1"])
+    }
+
+    @Test
+    fun `saveProfile with the same name is still successful and stays pending when the backend is unreachable`() =
+        runTest {
+            // Given: only the publishing default changes
+            signIn()
+            local.profiles.value = mapOf("user-1" to profileDto("Pilzfreund", 1, SyncStatus.SYNCED, publish = false))
+            remote.error = IllegalStateException("offline")
+
+            // When
+            val result = repository.saveProfile(displayName = "Pilzfreund", publishAnswersByDefault = true)
+
+            // Then
+            assertTrue(result.isSuccess)
+            assertEquals(
+                profileDto("Pilzfreund", now.toEpochMilliseconds(), SyncStatus.PENDING, publish = true),
+                local.profiles.value["user-1"],
+            )
+        }
+
+    @Test
+    fun `saveProfile with the same name while signed in syncs it`() = runTest {
+        // Given
+        signIn()
+        local.profiles.value = mapOf("user-1" to profileDto("Pilzfreund", 1, SyncStatus.SYNCED, publish = false))
+
+        // When
+        repository.saveProfile(displayName = "Pilzfreund", publishAnswersByDefault = true)
+
+        // Then
+        assertEquals(SyncStatus.SYNCED, local.profiles.value.getValue("user-1").syncStatus)
+        assertEquals(true, remote.rows.getValue("user-1").publishAnswersByDefault)
     }
 
     @Test
@@ -260,6 +316,40 @@ class OfflineFirstProfileRepositoryTest {
         // Then
         assertTrue(result.isFailure)
         assertEquals(SyncStatus.PENDING, local.profiles.value.getValue("user-1").syncStatus)
+    }
+
+    @Test
+    fun `sync keeps the stored name when a pending name is taken and still syncs the default`() = runTest {
+        // Given: a name saved offline (before names were unique) that another user has by now
+        signIn()
+        remote.rows["user-1"] = remoteProfile("Gespeichert", 1_000, publish = false)
+        remote.takenNames += "Vergeben"
+        local.profiles.value = mapOf("user-1" to profileDto("Vergeben", 2_000, SyncStatus.PENDING, publish = true))
+
+        // When
+        val result = repository.sync()
+
+        // Then: the stored name is kept, the new publishing default reaches the backend
+        assertTrue(result.isSuccess)
+        assertEquals(profileDto("Gespeichert", 2_000, SyncStatus.SYNCED, publish = true), local.profiles.value["user-1"])
+        assertEquals(remoteProfile("Gespeichert", 2_000, publish = true), remote.rows["user-1"])
+        assertEquals(listOf("push-taken", "fetch", "push", "fetch"), remote.calls)
+    }
+
+    @Test
+    fun `sync drops a taken pending name when the backend has no name yet`() = runTest {
+        // Given
+        signIn()
+        remote.takenNames += "Vergeben"
+        local.profiles.value = mapOf("user-1" to profileDto("Vergeben", 2_000, SyncStatus.PENDING, publish = true))
+
+        // When
+        val result = repository.sync()
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals(profileDto(name = null, 2_000, SyncStatus.SYNCED, publish = true), local.profiles.value["user-1"])
+        assertNull(remote.rows.getValue("user-1").displayName)
     }
 
     @Test
