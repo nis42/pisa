@@ -35,6 +35,10 @@ Before implementing or modifying code, you MUST inspect the corresponding guide:
 - The repository is public: commits must not contain email addresses. Author and committer are `<name> <>`
   (`git config user.email ""`), and commit messages and PR descriptions get no `Co-Authored-By` trailers or other
   addresses. `.githooks/` enforces this; activate it once per clone with `git config core.hooksPath .githooks`.
+- Merge pull requests locally, never with GitHub's merge button or `gh pr merge`: GitHub would put `noreply@github.com`
+  and the account's commit address into the merge commit, and the hooks can't stop that. Instead:
+  `git checkout develop && git pull --ff-only && git merge --no-ff <branch> -m "Merge pull request #<n> from <owner>/<branch>"`,
+  then `git push origin develop`; GitHub marks the PR as merged. Delete the branch afterwards.
 - Before every commit, run all unit tests (`./gradlew :composeApp:allTests :composeApp:testAndroidHostTest`).
   - All green: commit.
   - Any failure: do NOT commit. Report the failing tests with their output and fix them (or ask) first.
